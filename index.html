@@ -42,6 +42,9 @@ h1{font-size:clamp(32px,4.2vw,44px);line-height:1.05;letter-spacing:-.02em;font-
 .opts button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .opts .na{background:transparent;color:var(--mut)}
 .nah{font-size:14px;color:var(--mut);margin:4px 0 2px}
+.opts .ck{display:flex;align-items:center;gap:12px}
+.opts .ck::before{content:'';flex:none;width:20px;height:20px;border:2px solid currentColor;border-radius:4px;box-sizing:border-box}
+.opts .ck[aria-pressed=true]::before{background:var(--card);box-shadow:inset 0 0 0 3px var(--ink);border-color:var(--card)}
 .how{margin:0 0 6px;padding-left:20px;color:var(--mut);font-size:15px}
 .how li{margin-bottom:4px}
 .gl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;font-size:15px;margin:0}
@@ -110,8 +113,8 @@ const PIL=[
       'You turn requests into clear problems, backed by evidence, before you design. You know who the work is for and why it matters to the business. You choose the right research method yourself and take an idea through discovery to a decision. You know when to look at the big picture and when to zoom into the detail.',
       'You decide which problems your area should explore next, and why now. You balance customer needs with business goals, cost and risk, and you explain the trade-offs clearly. When people disagree on direction, you bring evidence that narrows the options. Others come to you to understand the customers in your area.',
       'You shape the direction of design at Tandem. You see opportunities across products, not only in your own area, and you link design work to company strategy. You set how the team does research and discovery, and leadership looks to you when deciding what to build.'],
-  q:'Where did this work start?',h:'Think about how the work first reached you.',
-  o:['A request where the solution was already decided','A request that described the problem','A request, and the problem was made clearer with evidence','A priority chosen for the area, based on evidence','A direction chosen for the whole team or company']},
+  q:'How much did you shape what was built, and why?',qm:'How much did they shape what was built, and why?',h:'Most work starts with a request or a company initiative. This is about your part. Rules from the FCA, the business or the systems are normal limits: answer about what you did within them.',
+  o:['The problem and the solution were both decided before design started','The problem was given, and design worked out the solution','The problem was made clearer with evidence, such as research or data, before designing','Design helped decide what to build and why, based on evidence','Design set the direction for the team or the company']},
  {n:'Craft and quality',when:'While you work',short:'Designing the thing right',
   about:'The quality of the work in your own medium: interface, website or brand. Accessibility is part of quality here, not a separate check, and so is honest design that meets Consumer Duty. Quality also means work that is complete and that others can build or use without guessing.',
   ev:['Complete work: all states, edge cases, formats and final copy','Using the design system and brand standards first, and knowing when to extend them','Accessible by default: contrast, text size, screen readers, plain language, readable money information','Clear and honest design that meets Consumer Duty: no dark patterns, nothing hidden','Attention to detail in layout, type, colour, motion and words','A handoff that developers, marketing or partners can use without guessing'],
@@ -121,8 +124,8 @@ const PIL=[
       'You deliver high-quality work on your own, with little rework. Accessibility is part of how you design, not a final check. You use the design system or brand standards first, know when breaking them is right, and write down why. Your handoff lets others build or use the work without guessing.',
       'You set the quality bar for your area. You add components, guidelines or templates that others use, and you run accessibility and Consumer Duty checks for your area with compliance. In crits you link detail to principles, and other people’s work improves because of your feedback.',
       'You own the design language and the quality standard across Tandem. You set how the team meets accessibility and Consumer Duty, and you shape the design system and the brand so quality holds without you in the room.'],
-  q:'How did this work reach its final quality, including accessibility?',h:'Standards means the design system, the brand guidelines and accessibility rules (WCAG).',
-  o:['Others asked for changes to make it work, including accessibility fixes','It needed several reviews of details or accessibility before it was ready','It was ready with few changes: it used our standards and was checked for accessibility','It created or changed a standard that others now use, including for accessibility','It improved quality or accessibility standards across the team or Tandem']},
+  q:'How would you describe the quality of this work?',h:'Quality includes accessibility, such as contrast, text size and screen readers. Our standards are the design system and the brand guidelines.',
+  o:['Other people had to ask for changes to make it work','It needed several rounds of review before it was ready','It was ready with few changes and followed our standards','It added something to our standards that other designers or teams now use, such as a component or a guideline','It raised the quality standard for the whole team or Tandem']},
  {n:'Outcomes and evidence',when:'After you ship',short:'Knowing it worked',
   about:'What happens after the work goes live: agreeing what success looks like before you start, checking the results, and learning from them. It covers outcomes for customers, such as fewer contacts or clearer understanding, and value for Tandem, such as money saved or more accounts opened.',
   ev:['Agreeing what success looks like before the work starts','Planning with tech or marketing how the results will be tracked','Checking the results after launch, and being honest about what didn’t work','Separating the design’s effect from other changes, such as rates or campaigns','Turning results into customer and business value, in £ where possible','Sharing what was learned and using it in the next piece of work'],
@@ -168,11 +171,34 @@ const PIL=[
   q:'Apart from the delivery itself, what came out of this work?',h:'For example a component, a template, a guideline or a lesson shared with others.',
   o:['Nothing apart from the delivery','Something the designer reused later in their own work','Something shared with the team, such as a learning or a pattern','A change others now use, such as a component, template or guideline','A change in how the whole team works']}
 ];
+/* Question wording: first-person statements that work for app, website and brand work */
+[
+ {q:'How much did you shape what was made, and why?',qm:'How much did they shape what was made, and why?',
+  h:'Most work starts with a request or a company initiative. This is about your part. Rules from the FCA, the business or the systems are normal limits: answer about what you did within them.',
+  o:['The problem and the solution were decided before I started','I was given the problem and worked out the solution','I made the problem clearer with evidence, such as research or data, before designing','I helped decide what to make and why, based on evidence','I set the direction for the team or the company']},
+ {q:'How would you describe the quality of this work?',qm:'How would you describe the quality of this work?',
+  h:'Quality includes accessibility, such as contrast, text size and screen readers. Our standards are the design system and the brand guidelines.',
+  o:['Other people had to ask me for changes to make it work','I needed several rounds of review before it was ready','It was ready with few changes, and I followed our standards','I set the quality standard for my area, and others now follow it','I set the quality standard for the whole team or Tandem']},
+ {q:'How do you know this work was successful?',qm:'How do we know this work was successful?',
+  h:'A measure is a number agreed in advance, such as drop-off, customer contacts, clicks or campaign response.',
+  o:['I delivered it and it was approved','I got positive feedback from stakeholders or customers','I checked the results against a measure agreed before design started','I turned the results into business value, such as money saved or fewer contacts, and shared it','My work changed how Tandem measures success']},
+ {q:'Who did you involve in shaping this work, and when?',qm:'Who did they involve in shaping this work, and when?',
+  h:'Partners are people outside design, such as product, tech, compliance, marketing, customer support or external partners.',
+  o:['I showed it to partners only at handoff','I involved partners when they asked, or when problems came up','I involved the right partners before the direction was decided','I led the decision together with partners and senior stakeholders','I brought several teams together to one decision at senior level']},
+ {q:'How much guidance did you need?',qm:'How much guidance did they need?',
+  h:'Guidance means direction from your manager or someone else.',
+  o:['I needed clear instructions at each step','I had regular check-ins to confirm the next step','I ran it from start to end, and raised risks early','I ran it from start to end, and organised other people’s work around it','I set up how a group of people worked on it']},
+ {q:'Apart from the delivery, what came out of this work?',qm:'Apart from the delivery, what came out of this work?',
+  h:'Think about anything you reused, shared or built that helps others.',
+  o:['Nothing more came out of it than the delivery itself','I reused something from it in my later work, such as a pattern, a layout or a file','I shared something from it with the team, such as a lesson, a pattern or research findings','I created something that other designers or teams now use, such as a component, a template or a guideline','It changed how the whole design team works, such as a new process or standard']}
+].forEach((t,i)=>Object.assign(PIL[i],t));
 const NA=['Not part of this work','Limited by constraints'];
 const LIM=['Time','Scope','Budget','No access to users or data','A decision made elsewhere','Nothing limited this work'];
-const Q7A='What limited this work? Pick all that apply.';
-const Q7B='What did you do about it?';const Q7B_M='What was done about it?';
-const O7B=['Accepted it and continued','Told the people involved about it','Found a simpler way and explained what was left out','Changed the scope or timeline, or planned a follow-up after launch','Changed how work is planned, so it does not happen again'];
+const Q7A='What limited this work?';
+const Q7B='What did you do about it?';const Q7B_M='What did they do about it?';
+const O7B=['I accepted it and continued','I told the people involved about it','I found a simpler way and explained what was left out','I changed the scope or timeline, or planned a follow-up after launch','I changed how work is planned, so it does not happen again'];
+/* Manager view: turn first-person answers into third person */
+const they=t=>String(t).replace(/^I /,'They ').replace(/^My /,'Their ').replace(/ I /g,' they ').replace(/ me /g,' them ').replace(/ my /g,' their ').replace(/, and I /g,', and they ').replace(/^They was /,'They were ');
 const ROLE={app:'App designer',web:'Website manager',brand:'Brand designer'};
 const PIECE=['Work you are proud of','Work that was hard','Your most recently finished work'];
 const PIECE_M=['Work they are proud of','Work that was hard','Their most recently finished work'];
@@ -248,7 +274,7 @@ function card(){
       NA.map((t,k)=>`<button type="button" class="na" data-a="${5+k}" aria-pressed="${v===5+k}">${esc(t)}</button>`).join('')+`</div>`+
       (v===6?`<div class="f"><label for="nc">What limited it? A few words are enough.</label><input id="nc" value="${esc((D.view.p[st.w].nc||[])[st.i]||'')}" placeholder="For example: the release date moved, so there was no time for testing"></div>`:'')}
   else if(st.t==='lim'){const L=D.view.p[st.w].lim;
-    b=top+`<h2 class="qt">${esc(Q7A)}</h2><p class="sub">You can pick more than one.</p><div class="opts" role="group" aria-label="Limits">`+LIM.map((t,k)=>`${k===5?'<div class="sep"></div>':''}<button type="button" data-l="${k}" aria-pressed="${L.includes(k)}">${esc(t)}</button>`).join('')+`</div>`}
+    b=top+`<h2 class="qt">${esc(Q7A)}</h2><p class="sub"><strong>Select all that apply.</strong> Tick every limit that affected this work.</p><div class="opts" role="group" aria-label="Limits, select all that apply">`+LIM.map((t,k)=>k===5?`<div class="sep"></div><p class="nah">Or, if there were no limits:</p><button type="button" data-l="5" aria-pressed="${L.includes(5)}">${esc(t)}</button>`:`<button type="button" class="ck" role="checkbox" aria-checked="${L.includes(k)}" data-l="${k}" aria-pressed="${L.includes(k)}">${esc(t)}</button>`).join('')+`</div>`}
   else if(st.t==='act'){const v=D.view.p[st.w].act;
     b=top+`<h2 class="qt">${esc(Q7B)}</h2><p class="sub">About the limits you picked: ${esc(D.view.p[st.w].lim.map(k=>LIM[k]).join(', ').toLowerCase())}.</p><div class="opts" role="group" aria-label="Answers">`+shuffle(5,`${D.seed}-act-${st.w}`).map(k=>`<button type="button" data-c="${k}" aria-pressed="${v===k}">${esc(O7B[k])}</button>`).join('')+`</div>`}
   else if(st.t==='fb')b=`<div class="meta"><span>Optional</span><span>Not scored</span></div><h2 class="qt">Any feedback you have received from partners about this work?</h2><p class="sub">Paste a message or an email, and say who it came from.</p><div class="f"><label for="fb">Partner feedback</label><textarea id="fb">${esc(D.fb)}</textarea></div>`;
@@ -264,7 +290,7 @@ function summary(){
       :`<p>Not enough answers to suggest a level, because this topic applied to fewer than 2 of your pieces of work. You will agree it with your manager.</p>`;
     return `<div class="pl"><div class="t"><h3>${i+1}. ${esc(p.n)}</h3><span class="lv">${s?LV[s-1]:'To agree with your manager'}</span></div><p class="note">${esc(p.short)}</p>${lad}${body}</div>`}).join('');
   const lims=D.view.p.map((x,w)=>{const L=x.lim.map(k=>LIM[k]).join(', ')||'Not answered';const notes=x.a.map((v,i)=>v===6&&(x.nc||[])[i]&&x.nc[i].trim()?`${PIL[i].n}: ${x.nc[i].trim()}`:'').filter(Boolean);
-    return `<li><strong>${esc(D.work[w].n||PIECE[w])}:</strong> ${esc(L)}${x.act!=null&&x.act<5?'. What you did: '+esc(O7B[x.act].toLowerCase()):''}${notes.length?`<br><span class="note">Your notes: ${esc(notes.join('; '))}</span>`:''}</li>`}).join('');
+    return `<li><strong>${esc(D.work[w].n||PIECE[w])}:</strong> ${esc(L)}${x.act!=null&&x.act<5?'. '+esc(O7B[x.act]):''}${notes.length?`<br><span class="note">Your notes: ${esc(notes.join('; '))}</span>`:''}</li>`}).join('');
   return `<div class="sum" id="sumbody"><h2>Your result</h2><p class="lead">This shows where your answers place you in each of the six areas. It is your own view, not a final rating. In a 1:1, you show your manager the work and you agree your levels together.</p><p class="note">Levels go from L1 Awareness to L5 Expert. Your level in each area is the one your answers show in at least 2 of your 3 pieces of work.</p>${rows}
     <div class="pl"><h3>What limited your work</h3><ul>${lims}</ul></div>
     <div class="pl"><h3>Words used here</h3><dl class="gl">${GLOSS.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl></div>
