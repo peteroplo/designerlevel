@@ -14,7 +14,7 @@
    COLOUR aluminium ground, black ink, orange only for prompts that need action
    TYPE Geist throughout
    LAYOUT one centred column of 800px on every screen */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111214,#ececee);--mut:light-dark(#5b5f66,#9a9ea6);--line:light-dark(#d3d5d9,#2e3136);--acc:#ff4f00;--soft:light-dark(#f3f4f5,#25282c)}
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111214,#ececee);--mut:light-dark(#5b5f66,#9a9ea6);--line:light-dark(#d3d5d9,#2e3136);--acc:#ff4f00;--soft:light-dark(#f3f4f5,#25282c);--brand:light-dark(#006142,#7BF15F)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -52,10 +52,10 @@ h1{font-size:clamp(32px,4.2vw,44px);line-height:1.05;letter-spacing:-.02em;font-
 .f label{font-size:14px;color:var(--mut)}
 .f input,.f textarea,.f select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
 .f textarea{min-height:110px;resize:vertical}
+.f input:focus,.f textarea:focus,.f select:focus,.f input:focus-visible,.f textarea:focus-visible,.f select:focus-visible{outline:none;border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
 .pc{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
 .pc h3{margin:0;font-size:16px;font-weight:600}
-.row2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 12px}
-@media(max-width:560px){.row2{grid-template-columns:minmax(0,1fr)}}
+.row2{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:auto;padding-top:28px;flex-wrap:wrap}
 .btn{min-height:46px;padding:0 18px;border:1px solid var(--ink);border-radius:9px;background:transparent;cursor:pointer;font-weight:500}
 .btn.solid{background:var(--ink);color:var(--card)}
@@ -73,7 +73,6 @@ details.ref>summary{cursor:pointer;padding:12px 16px;font-weight:500;min-height:
 </style>
 <main class="col">
   <h1>Designer level review</h1>
-  <p class="note">Prototype. Nothing is saved or sent. Use test answers only.</p>
   <section class="card" id="card" aria-live="polite"></section>
 </main>
 
@@ -197,7 +196,7 @@ const b64u={to:u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return bt
 const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
 async function encode(D){
   let s='';for(const p of D.view.p){s+=p.a.map(v=>v==null?'x':v).join('');let m=0;p.lim.forEach(i=>m|=1<<i);s+=m.toString(16).padStart(2,'0');s+=p.act==null?'x':p.act}
-  const c={};D.view.p.forEach((p,w)=>(p.nc||[]).forEach((t,i)=>{if(t&&t.trim())c[w+'-'+i]=t.trim()}));
+  const c={};D.view.p.forEach((p,w)=>(p.nc||[]).forEach((t,i)=>{if(p.a[i]===6&&t&&t.trim())c[w+'-'+i]=t.trim()}));
   const raw=new TextEncoder().encode(JSON.stringify({n:D.name||'',w:D.work,f:D.fb||'',c}));
   const txt=typeof CompressionStream!=='undefined'?'z'+b64u.to(await pipe(raw,CompressionStream)):'p'+b64u.to(raw);
   return `DLR2.${(D.d||today()).replace(/-/g,'').slice(2)}.${s}.${txt}`;
@@ -255,7 +254,7 @@ function card(){
   else if(st.t==='fb')b=`<div class="meta"><span>Optional</span><span>Not scored</span></div><h2 class="qt">Any feedback you have received from partners about this work?</h2><p class="sub">Paste a message or an email, and say who it came from.</p><div class="f"><label for="fb">Partner feedback</label><textarea id="fb">${esc(D.fb)}</textarea></div>`;
   else b=`<div class="bar"><i style="width:100%"></i></div><h2 class="qt">Thank you. Your result is below.</h2><p class="sub" style="margin-top:0">You can go back and change answers until you close this page.</p>`;
   const last=st.t==='done',first=step===0;
-  b+=`<div class="nav">${first?'<button class="ghost" id="sample" type="button">Prototype only: fill sample answers</button>':`<button class="btn" id="back" type="button">Back</button>`}${last?'<button class="btn" id="restart" type="button">Start again</button>':`<button class="btn solid" id="next" type="button" ${answered(st)?'':'disabled'}>${first?'Start':st.t==='fb'?'Finish':'Next'}</button>`}</div>`;
+  b+=`<div class="nav">${first?'<span></span>':`<button class="btn" id="back" type="button">Back</button>`}${last?'<button class="btn" id="restart" type="button">Start again</button>':`<button class="btn solid" id="next" type="button" ${answered(st)?'':'disabled'}>${first?'Start':st.t==='fb'?'Finish':'Next'}</button>`}</div>`;
   return b;
 }
 function summary(){
@@ -264,7 +263,8 @@ function summary(){
     const body=s?`<p><strong>What this level means:</strong> ${esc(p.lv[s-1])}</p>`+(s<5?`<p class="nx"><strong>To reach ${LV[s]}:</strong> ${esc(p.lv[s])}</p>`:'')
       :`<p>Not enough answers to suggest a level, because this topic applied to fewer than 2 of your pieces of work. You will agree it with your manager.</p>`;
     return `<div class="pl"><div class="t"><h3>${i+1}. ${esc(p.n)}</h3><span class="lv">${s?LV[s-1]:'To agree with your manager'}</span></div><p class="note">${esc(p.short)}</p>${lad}${body}</div>`}).join('');
-  const lims=D.view.p.map((x,w)=>{const L=x.lim.map(k=>LIM[k]).join(', ')||'Not answered';return `<li><strong>${esc(D.work[w].n||PIECE[w])}:</strong> ${esc(L)}${x.act!=null&&x.act<5?'. What you did: '+esc(O7B[x.act].toLowerCase()):''}</li>`}).join('');
+  const lims=D.view.p.map((x,w)=>{const L=x.lim.map(k=>LIM[k]).join(', ')||'Not answered';const notes=x.a.map((v,i)=>v===6&&(x.nc||[])[i]&&x.nc[i].trim()?`${PIL[i].n}: ${x.nc[i].trim()}`:'').filter(Boolean);
+    return `<li><strong>${esc(D.work[w].n||PIECE[w])}:</strong> ${esc(L)}${x.act!=null&&x.act<5?'. What you did: '+esc(O7B[x.act].toLowerCase()):''}${notes.length?`<br><span class="note">Your notes: ${esc(notes.join('; '))}</span>`:''}</li>`}).join('');
   return `<div class="sum" id="sumbody"><h2>Your result</h2><p class="lead">This shows where your answers place you in each of the six areas. It is your own view, not a final rating. In a 1:1, you show your manager the work and you agree your levels together.</p><p class="note">Levels go from L1 Awareness to L5 Expert. Your level in each area is the one your answers show in at least 2 of your 3 pieces of work.</p>${rows}
     <div class="pl"><h3>What limited your work</h3><ul>${lims}</ul></div>
     <div class="pl"><h3>Words used here</h3><dl class="gl">${GLOSS.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl></div>
@@ -284,7 +284,7 @@ const go=d=>{step+=d;render();$('card').scrollIntoView({block:'nearest'})};
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const st=steps()[step];
-  if(b.dataset.a!=null){D.view.p[st.w].a[st.i]=+b.dataset.a;render();if(+b.dataset.a===6)$('nc')?.focus();else $('next')?.focus();return}
+  if(b.dataset.a!=null){const v=+b.dataset.a,p=D.view.p[st.w];p.a[st.i]=(v>=5&&p.a[st.i]===v)?null:v;render();if(+b.dataset.a===6)$('nc')?.focus();else $('next')?.focus();return}
   if(b.dataset.c!=null){D.view.p[st.w].act=+b.dataset.c;render();$('next')?.focus();return}
   if(b.dataset.l!=null){const k=+b.dataset.l,p=D.view.p[st.w];
     if(k===5)p.lim=p.lim.includes(5)?[]:[5];else{p.lim=p.lim.filter(x=>x!==5);p.lim=p.lim.includes(k)?p.lim.filter(x=>x!==k):[...p.lim,k]}
