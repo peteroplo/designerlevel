@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designer review finder</title>
+<meta name="claude:search" content="The manager's side of a designer level review. Paste the code a designer sends, answer the same questions about the same three pieces of work before seeing theirs, then compare both views per pillar, see the role's expected level, record the agreed level, evidence and a development plan, and copy it to Excel. Like a calibration sheet or skills matrix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, a manager's review sheet: dense, exact, quiet
+   IDEA a calibration sheet: two views of the same work side by side, then one agreed line
+   PICTURE the comparison table, with a gauge per pillar showing both views and the expected level
+   COLOUR aluminium ground, black ink, orange for gaps and the expected marker
+   TYPE Geist throughout
+   LAYOUT paste box and team table, then the selected review; tables scroll sideways on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111214,#ececee);--mut:light-dark(#5b5f66,#9a9ea6);--line:light-dark(#d3d5d9,#2e3136);--acc:#ff4f00;--soft:light-dark(#f3f4f5,#25282c);--flag:light-dark(#ffe3d6,#4a2414);--brand:light-dark(#006142,#7BF15F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{width:100vw;max-width:100%;margin:0;padding:clamp(24px,4vw,44px) 5vw 64px}
+h1{font-size:clamp(32px,4.2vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0 0 8px}
+h2{font-size:22px;letter-spacing:-.01em;margin:0 0 6px;font-weight:600}
+h3{font-size:16px;margin:22px 0 8px;font-weight:600}
+.note{margin:0;font-size:14px;color:var(--mut);max-width:80ch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.6vw,28px);margin-top:18px}
+.paste{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.paste input{min-height:44px}
+@media(max-width:700px){.paste{grid-template-columns:minmax(0,1fr)}}
+label.l{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+textarea,input[type=text],input[type=date],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px;min-height:40px}
+textarea{resize:vertical}
+input:focus,textarea:focus,select:focus,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+input[type=checkbox]:focus,input[type=checkbox]:focus-visible{box-shadow:none;outline:2px solid var(--brand);outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:9px;background:transparent;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn.solid{background:var(--ink);color:var(--card)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.35;cursor:default}
+#err{color:var(--acc);font-size:14px;min-height:20px;margin-top:6px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mut);font-size:13px}
+td.c,th.c{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sel td{background:var(--soft)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+.tabs button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+details{margin-top:14px}
+summary{cursor:pointer;min-height:36px;font-weight:500}
+.exp td input{width:56px;text-align:center}
+</style>
+<main class="wrap">
+  <h1>Designer review finder</h1>
+  <p class="note">Manager only. Nothing is saved or sent. Paste a designer's code, answer the same questions about the same work before you see theirs, then compare and agree.</p>
+  <section class="panel">
+    <div class="paste">
+      <div><label class="l" for="codes">Code from a designer</label><input type="text" id="codes" placeholder="Paste the code here, for example DLR2.270118.…" autocomplete="off"></div>
+      <button class="btn solid" id="add" type="button">Add review</button>
+    </div>
+    <div id="err" role="status"></div>
+    <details><summary>Expected levels per role</summary><p class="note">What each role needs, from the job profiles. Change them here for this session.</p><div class="scroll" id="exp"></div></details>
+  </section>
+  <section class="panel" id="team" hidden></section>
+
+<style>
+.pieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:800px){.pieces{grid-template-columns:minmax(0,1fr)}}
+.pieces div{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.pieces b{display:block;font-weight:600;font-size:15px}
+.mp{border:1px solid var(--line);border-radius:12px;margin-top:14px;background:var(--card)}
+.mp>summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:14px 18px;font-weight:600;min-height:52px}
+.mpb{padding:0 18px 8px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 24px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.mrow b{display:block;font-weight:500;font-size:15px}.mrow span{display:block;color:var(--mut);font-size:14px}
+.mrow select{min-height:44px}
+@media(max-width:800px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.lims{display:grid;gap:6px;font-size:15px}
+.lims label{display:flex;gap:10px;align-items:center;min-height:32px}
+.lims input{width:18px;height:18px;accent-color:var(--brand)}
+.rhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:22px}
+.g{display:grid;grid-template-columns:repeat(5,14px);gap:2px}
+.g i{height:14px;border-radius:2px;background:var(--soft);border:1px solid var(--line)}
+.g i.d{background:color-mix(in srgb,var(--ink) 35%,transparent)}
+.g i.m{background:var(--ink);border-color:var(--ink)}
+.g i.x{box-shadow:inset 0 0 0 2px var(--acc)}
+td.flag{background:var(--flag)}
+.gap{color:var(--acc);font-weight:600}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.key b{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:5px}
+td textarea{min-height:40px;font-size:14px}
+td select{min-width:64px}
+.ref h4{margin:16px 0 4px}
+.ref p{margin:0 0 6px;font-size:14px}
+.lvt{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 12px;font-size:14px}
+#cpmsg{font-size:14px;color:var(--mut);margin-top:8px}
+#cpbox{display:none;min-height:100px;margin-top:8px;font-size:13px}
+</style>
+  <section class="panel" id="rev" hidden></section>
+</main>
+
+<script>
+{
+/* ---------- Pillars, levels and questions (from the method doc) ---------- */
+const LV=['L1 Awareness','L2 Working','L3 Practitioner','L4 Leader','L5 Expert'];
+const PIL=[
+ {n:'Problem and direction',when:'Before you work',short:'Designing the right thing',
+  about:'Understanding the problem behind a request before solving it: who it is for, why it matters to customers and to Tandem, and what evidence says. It covers research and discovery, and the judgement to choose what is worth exploring and when.',
+  ev:['Questioning a request until the real problem and the goal are clear','Using evidence: research, analytics, customer support contacts, market and competitor insight','Knowing who the work is for, including customers in vulnerable circumstances','Understanding the business side: product, cost, risk and regulation','Choosing the right research method for the question, and the right amount of it','Seeing how the work fits the wider journey and Tandem’s strategy'],
+  roles:'An ISA transfer problem found in contact data (app). A page goal set from search and analytics (website). A campaign brief with audience and goal agreed before design (brand).',
+  lv:['You understand the brief you are given and ask questions when something is unclear. You help with research when asked, and you learn how evidence shapes a decision. You check with more senior colleagues before you go deep, so you start on the right track.',
+      'You read requests carefully and spot gaps in them. You run research with support, such as a usability test or a survey, and use what customers say to explain your choices. Sometimes you suggest a better problem to solve, and you are starting to recognise patterns in our customers and market.',
+      'You turn requests into clear problems, backed by evidence, before you design. You know who the work is for and why it matters to the business. You choose the right research method yourself and take an idea through discovery to a decision. You know when to look at the big picture and when to zoom into the detail.',
+      'You decide which problems your area should explore next, and why now. You balance customer needs with business goals, cost and risk, and you explain the trade-offs clearly. When people disagree on direction, you bring evidence that narrows the options. Others come to you to understand the customers in your area.',
+      'You shape the direction of design at Tandem. You see opportunities across products, not only in your own area, and you link design work to company strategy. You set how the team does research and discovery, and leadership looks to you when deciding what to build.'],
+  q:'How much did you shape what was built, and why?',qm:'How much did they shape what was built, and why?',h:'Most work starts with a request or a company initiative. This is about your part. Rules from the FCA, the business or the systems are normal limits: answer about what you did within them.',
+  o:['The problem and the solution were both decided before design started','The problem was given, and design worked out the solution','The problem was made clearer with evidence, such as research or data, before designing','Design helped decide what to build and why, based on evidence','Design set the direction for the team or the company']},
+ {n:'Craft and quality',when:'While you work',short:'Designing the thing right',
+  about:'The quality of the work in your own medium: interface, website or brand. Accessibility is part of quality here, not a separate check, and so is honest design that meets Consumer Duty. Quality also means work that is complete and that others can build or use without guessing.',
+  ev:['Complete work: all states, edge cases, formats and final copy','Using the design system and brand standards first, and knowing when to extend them','Accessible by default: contrast, text size, screen readers, plain language, readable money information','Clear and honest design that meets Consumer Duty: no dark patterns, nothing hidden','Attention to detail in layout, type, colour, motion and words','A handoff that developers, marketing or partners can use without guessing'],
+  roles:'A journey with every state, built in the design system and checked with Stark (app). Responsive pages in Webflow that load fast and work with a screen reader (website). A campaign set across channels, on brand, with readable rates and alt text (brand).',
+  lv:['You use the design system or brand guidelines with close review. You know the basics of accessibility, such as contrast and text size, and you check them with Stark. Your work needs changes before it is ready, and you learn from each review.',
+      'You deliver complete work, with states, edge cases, formats and copy, but need review on new or complex work. You design to WCAG 2.2 AA with support and think about screen readers, font scaling and plain language. Your work is consistent with the system.',
+      'You deliver high-quality work on your own, with little rework. Accessibility is part of how you design, not a final check. You use the design system or brand standards first, know when breaking them is right, and write down why. Your handoff lets others build or use the work without guessing.',
+      'You set the quality bar for your area. You add components, guidelines or templates that others use, and you run accessibility and Consumer Duty checks for your area with compliance. In crits you link detail to principles, and other people’s work improves because of your feedback.',
+      'You own the design language and the quality standard across Tandem. You set how the team meets accessibility and Consumer Duty, and you shape the design system and the brand so quality holds without you in the room.'],
+  q:'How would you describe the quality of this work?',h:'Quality includes accessibility, such as contrast, text size and screen readers. Our standards are the design system and the brand guidelines.',
+  o:['Other people had to ask for changes to make it work','It needed several rounds of review before it was ready','It was ready with few changes and followed our standards','It added something to our standards that other designers or teams now use, such as a component or a guideline','It raised the quality standard for the whole team or Tandem']},
+ {n:'Outcomes and evidence',when:'After you ship',short:'Knowing it worked',
+  about:'What happens after the work goes live: agreeing what success looks like before you start, checking the results, and learning from them. It covers outcomes for customers, such as fewer contacts or clearer understanding, and value for Tandem, such as money saved or more accounts opened.',
+  ev:['Agreeing what success looks like before the work starts','Planning with tech or marketing how the results will be tracked','Checking the results after launch, and being honest about what didn’t work','Separating the design’s effect from other changes, such as rates or campaigns','Turning results into customer and business value, in £ where possible','Sharing what was learned and using it in the next piece of work'],
+  roles:'Fewer app-related contacts after a journey fix (app). Less escalation to the Contact pages (website). Campaign response and template use across teams (brand).',
+  lv:['You know what a success measure is, and you can find data with help, for example in Amplitude or a customer support report. You see your work through to delivery.',
+      'You suggest success measures for your work and can read dashboards, funnels and campaign reports. After launch, you ask how your work performed.',
+      'You agree success criteria before design starts, plan the tracking with tech or marketing, and check the results after launch. You are honest about what didn’t work and change the next version because of it.',
+      'You define how your area measures success. You put a value on design decisions, such as contacts avoided or £ saved, and you can tell the design’s effect apart from other changes. You share results with stakeholders in business terms.',
+      'You set how design’s value is measured at Tandem and report it to the exec and the board. Your evidence shapes how much Tandem invests in design.'],
+  q:'How do we know this work was successful?',h:'A measure is a number agreed in advance, such as drop-off, contacts or clicks.',
+  o:['It was delivered and approved','Stakeholders or customers gave positive feedback','Results were checked against a measure agreed before design started','Results were turned into business value, such as £ saved or fewer contacts, and shared','It changed how Tandem measures success']},
+ {n:'Collaboration and communication',when:'Working together',short:'Being clear and easy to work with',
+  about:'How you work with everyone around the design: product, tech, business teams, marketing, compliance, customer support and partners. It covers bringing people in at the right time, explaining decisions so they land, and handling disagreement with evidence rather than opinion.',
+  ev:['Involving the right people early: tech, product, compliance, marketing, customer support','Explaining decisions clearly, in writing and in person, for the audience in front of you','Giving and receiving feedback well, in crits and with partners','Raising blockers and risks early, with who can solve them','Handling disagreement with evidence and options','Keeping people informed without being chased'],
+  roles:'Involving tech and compliance before the ISA journey direction is set (app). Agreeing requirements with business teams and marketing (website). Briefs and sign-off with marketing, compliance and partners (brand).',
+  lv:['You work well with the people in your immediate team and follow the process with guidance. You share your work when you are asked.',
+      'You respond to requests, capture requirements and hand off with support. You raise blockers when they appear and keep people updated on your own work.',
+      'You involve tech, product, compliance and other partners before problems appear. You present your work with confidence, explain the why, and push back with evidence. Partners find you clear and easy to work with.',
+      'You lead decisions with other teams in your area and negotiate trade-offs. You present to senior stakeholders and bring different views to one agreement. People seek you out to help a project move.',
+      'You shape how design works with the rest of Tandem. You represent design to the exec and the board, and you build the relationships that make design part of how the company decides.'],
+  q:'Who was involved in shaping this work, and when?',h:'Partners are people outside design, such as product, tech, compliance, marketing or customer support.',
+  o:['Partners saw it only at handoff','Partners joined when asked, or when problems came up','The right partners were involved before the direction was decided','The decision was led together with partners and senior stakeholders','Several teams were brought together to one decision at senior level']},
+ {n:'Ownership and independence',when:'How you work',short:'Moving work forward without being chased',
+  about:'How you run your own work: planning it, keeping commitments, and moving it through blockers. It also covers working with limits. Every project has some limit on time, scope or budget, and how you handle it says a lot about your level.',
+  ev:['Planning your own work and keeping commitments, or flagging early when they slip','Moving work forward through blockers without being chased','Handling limits on time, scope or budget openly, with a sensible plan','Spotting work that needs doing and picking it up, including your own discovery ideas','Making good decisions on your own, and knowing when to ask','Owning your learning and development'],
+  roles:'Moving an ISA ticket through compliance and tech blockers (app). Running a site change end to end (website). Managing ad hoc requests and deadlines with marketing (brand).',
+  lv:['You need clear direction at each step. You complete the tasks you are given and ask for help when you are stuck.',
+      'You work through your own tasks with regular check-ins. You flag when a deadline is at risk and respond well to requests.',
+      'You run your own work end to end and flag risks early. When time or scope is limited, you find a lighter way and say what was skipped. You pick up work that needs doing without being asked, including your own discovery ideas.',
+      'You steer the work around you: you plan, unblock others, and change the scope or timeline when needed. You decide what your area works on next and keep it moving across teams.',
+      'You set up how groups of people work, so the team delivers without depending on you. You change how work is planned, so the same problems don’t come back.'],
+  q:'How much guidance did this work need?',h:'Guidance means direction from your manager or others.',
+  o:['Clear instructions at each step','Regular check-ins to confirm the next step','Ran from start to end, with risks raised early','Ran from start to end, and also organised other people’s work around it','Set up how a group of people worked on it']},
+ {n:'Raising the bar',when:'Beyond your own work',short:'Making design better for everyone',
+  about:'What you leave behind beyond your own deliveries: what you share, what you build for others, and how you help people grow. It covers the design system, brand guidelines and templates, crits, sharing learning, and improving how the team works.',
+  ev:['Sharing what you learn with the team: patterns, research, mistakes','Contributing to the design system, brand guidelines or templates','Taking part in crits and giving useful feedback','Helping others grow, formally or informally','Improving how the team works: process, tools, standards','Bringing in ideas from outside: events, reading, the wider industry'],
+  roles:'A design system component request (app). A reusable CMS template (website). A partner pack or template library (brand).',
+  lv:['You learn from the team and take part in crits. Your focus is your own work.',
+      'You reuse what you learn in your own work and share it when asked. You bring ideas to crits.',
+      'You share learnings, patterns and research with the team without being asked. You contribute to the design system, brand guidelines or templates, and your crit feedback is useful.',
+      'You make changes others now use: components, guidelines, templates or process. You lead crits and help others grow. Design in your area is better because of you.',
+      'You change how the whole team works. You grow designers, shape the practice, and represent Tandem design outside the company.'],
+  q:'Apart from the delivery itself, what came out of this work?',h:'For example a component, a template, a guideline or a lesson shared with others.',
+  o:['Nothing apart from the delivery','Something the designer reused later in their own work','Something shared with the team, such as a learning or a pattern','A change others now use, such as a component, template or guideline','A change in how the whole team works']}
+];
+/* Question wording: first-person statements that work for app, website and brand work */
+[
+ {q:'How much did you shape what was made, and why?',qm:'How much did they shape what was made, and why?',
+  h:'Most work starts with a request or a company initiative. This is about your part. Rules from the FCA, the business or the systems are normal limits: answer about what you did within them.',
+  o:['The problem and the solution were decided before I started','I was given the problem and worked out the solution','I made the problem clearer with evidence, such as research or data, before designing','I helped decide what to make and why, based on evidence','I set the direction for the team or the company']},
+ {q:'How would you describe the quality of this work?',qm:'How would you describe the quality of this work?',
+  h:'Quality includes accessibility, such as contrast, text size and screen readers. Our standards are the design system and the brand guidelines.',
+  o:['Other people had to ask me for changes to make it work','I needed several rounds of review before it was ready','It was ready with few changes, and I followed our standards','I set the quality standard for my area, and others now follow it','I set the quality standard for the whole team or Tandem']},
+ {q:'How do you know this work was successful?',qm:'How do we know this work was successful?',
+  h:'A measure is a number agreed in advance, such as drop-off, customer contacts, clicks or campaign response.',
+  o:['I delivered it and it was approved','I got positive feedback from stakeholders or customers','I checked the results against a measure agreed before design started','I turned the results into business value, such as money saved or fewer contacts, and shared it','My work changed how Tandem measures success']},
+ {q:'Who did you involve in shaping this work, and when?',qm:'Who did they involve in shaping this work, and when?',
+  h:'Partners are people outside design, such as product, tech, compliance, marketing, customer support or external partners.',
+  o:['I showed it to partners only at handoff','I involved partners when they asked, or when problems came up','I involved the right partners before the direction was decided','I led the decision together with partners and senior stakeholders','I brought several teams together to one decision at senior level']},
+ {q:'How much guidance did you need?',qm:'How much guidance did they need?',
+  h:'Guidance means direction from your manager or someone else.',
+  o:['I needed clear instructions at each step','I had regular check-ins to confirm the next step','I ran it from start to end, and raised risks early','I ran it from start to end, and organised other people’s work around it','I set up how a group of people worked on it']},
+ {q:'Apart from the delivery, what came out of this work?',qm:'Apart from the delivery, what came out of this work?',
+  h:'Think about anything you reused, shared or built that helps others.',
+  o:['Nothing more came out of it than the delivery itself','I reused something from it in my later work, such as a pattern, a layout or a file','I shared something from it with the team, such as a lesson, a pattern or research findings','I created something that other designers or teams now use, such as a component, a template or a guideline','It changed how the whole design team works, such as a new process or standard']}
+].forEach((t,i)=>Object.assign(PIL[i],t));
+const NA=['Not part of this work','Limited by constraints'];
+const LIM=['Time','Scope','Budget','No access to users or data','A decision made elsewhere','Nothing limited this work'];
+const Q7A='What limited this work?';
+const Q7B='What did you do about it?';const Q7B_M='What did they do about it?';
+const O7B=['I accepted it and continued','I told the people involved about it','I found a simpler way and explained what was left out','I changed the scope or timeline, or planned a follow-up after launch','I changed how work is planned, so it does not happen again'];
+/* Manager view: turn first-person answers into third person */
+const they=t=>String(t).replace(/^I /,'They ').replace(/^My /,'Their ').replace(/ I /g,' they ').replace(/ me /g,' them ').replace(/ my /g,' their ').replace(/, and I /g,', and they ').replace(/^They was /,'They were ');
+const ROLE={app:'App designer',web:'Website manager',brand:'Brand designer'};
+const PIECE=['Work you are proud of','Work that was hard','Your most recently finished work'];
+const PIECE_M=['Work they are proud of','Work that was hard','Their most recently finished work'];
+
+const EXP0={app:[4,4,4,4,4,4],web:[4,3,4,4,4,3],brand:[2,4,2,4,4,4]};
+
+/* ---------- Helpers ---------- */
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+/* An answer is 0-4 (level 1-5), 5 not part of this work, 6 limited by constraints, null unanswered */
+const lvlOf=v=>v!=null&&v<5?v+1:null;
+/* Suggested level: middle of 3 answers; the lower of 2; otherwise set in review */
+function suggest(levels){const n=levels.filter(x=>x!=null).sort((a,b)=>a-b);return n.length>=3?n[1]:n.length===2?n[0]:null}
+function emptyView(){return {p:[0,1,2].map(()=>({a:[null,null,null,null,null,null],lim:[],act:null,nc:['','','','','','']}))}}
+const shuffle=(n,key)=>{let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;h=h%2147483646+1;const ix=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=h*16807%2147483647;const j=h%(i+1);[ix[i],ix[j]]=[ix[j],ix[i]]}return ix};
+
+/* ---------- Result code: DLR1.<role>.<yymmdd>.<27 answer chars>[.z<text>] ---------- */
+const RC={app:'a',web:'w',brand:'b'},CR={a:'app',w:'web',b:'brand'};
+const b64u={to:u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  from:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(s+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0))}};
+const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+async function encode(D){
+  let s='';for(const p of D.view.p){s+=p.a.map(v=>v==null?'x':v).join('');let m=0;p.lim.forEach(i=>m|=1<<i);s+=m.toString(16).padStart(2,'0');s+=p.act==null?'x':p.act}
+  const c={};D.view.p.forEach((p,w)=>(p.nc||[]).forEach((t,i)=>{if(p.a[i]===6&&t&&t.trim())c[w+'-'+i]=t.trim()}));
+  const raw=new TextEncoder().encode(JSON.stringify({n:D.name||'',w:D.work,f:D.fb||'',c}));
+  const txt=typeof CompressionStream!=='undefined'?'z'+b64u.to(await pipe(raw,CompressionStream)):'p'+b64u.to(raw);
+  return `DLR2.${(D.d||today()).replace(/-/g,'').slice(2)}.${s}.${txt}`;
+}
+const CODE_RE=/DLR2\.\d{6}\.[0-9a-fx]{27}\.[zp][A-Za-z0-9_-]+/g;
+async function decode(code){
+  const m=String(code).trim().match(/^DLR2\.()(\d{6})\.([0-9a-fx]{27})\.([zp])([A-Za-z0-9_-]+)$/);if(!m)throw new Error('bad');
+  const view=emptyView();
+  for(let w=0;w<3;w++){const c=m[3].slice(w*9,w*9+9);view.p[w].a=[...c.slice(0,6)].map(x=>x==='x'?null:+x);
+    const mask=parseInt(c.slice(6,8),16);view.p[w].lim=LIM.map((_,i)=>i).filter(i=>mask&(1<<i));view.p[w].act=c[8]==='x'?null:+c[8]}
+  let u=b64u.from(m[5]);if(m[4]==='z')u=await pipe(u,DecompressionStream);const t=JSON.parse(new TextDecoder().decode(u));
+  for(const k in (t.c||{})){const [w,i]=k.split('-').map(Number);if(view.p[w])view.p[w].nc[i]=t.c[k]}
+  return {name:t.n||'',d:`20${m[2].slice(0,2)}-${m[2].slice(2,4)}-${m[2].slice(4)}`,view,work:t.w||[],fb:t.f||''};
+}
+function sampleDesigner(){
+  const v=emptyView(),A=[[2,2,1,2,2,1],[1,2,2,2,3,2],[2,6,1,2,2,0]];
+  A.forEach((a,w)=>{v.p[w].a=a.slice();v.p[w].lim=[[0],[1,4],[0,2]][w];v.p[w].act=[1,2,0][w]});v.p[2].nc[1]='Release date moved forward two weeks, so no accessibility review was possible';
+  return {name:'Sample designer',d:today(),view:v,fb:'Sample: “Thanks for bringing compliance in early on the ISA journey” (product owner, Teams)',
+    work:[{n:'ISA transfer journey redesign',l:'DSGN-812'},{n:'Login and sign-up for app 5.0',l:'DSGN-813'},{n:'Maturity reminder screens',l:'DSGN-814'}]};
+}
+function sampleManager(){const v=emptyView(),A=[[1,2,1,2,2,1],[1,2,2,1,2,2],[1,6,5,2,2,0]];A.forEach((a,w)=>{v.p[w].a=a.slice();v.p[w].lim=[[0],[1,4],[0,2]][w];v.p[w].act=[1,2,0][w]});return v}
+
+let R=[],sel=-1,EXP=JSON.parse(JSON.stringify(EXP0));
+const $=id=>document.getElementById(id);
+const uk=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:String(d||'')};
+const lv=v=>{const l=lvlOf(v);return l?'L'+l:v===5?'n/a':v===6?'limited':'–'};
+const newReview=D=>({D,role:'',M:emptyView(),mDone:false,agreed:Array(6).fill(''),ev:Array(6).fill(''),dis:Array(6).fill(''),notes:'',date:'',pdp:[0,1].map(()=>({p:'',t:'',a:'',s:'',d:''}))});
+
+function renderExp(){$('exp').innerHTML=`<table class="exp"><thead><tr><th>Pillar</th>${Object.values(ROLE).map(r=>`<th class="c">${r}</th>`).join('')}</tr></thead><tbody>`+
+  PIL.map((p,i)=>`<tr><td>${esc(p.n)}</td>${Object.keys(ROLE).map(r=>`<td class="c"><input type="text" inputmode="numeric" aria-label="${ROLE[r]} ${esc(p.n)}" data-exp="${r}|${i}" value="${EXP[r][i]??''}"></td>`).join('')}</tr>`).join('')+`</tbody></table>`}
+
+function sugg(view,i){return suggest(view.p.map(x=>lvlOf(x.a[i])))}
+function renderTeam(){
+  $('team').hidden=!R.length;if(!R.length)return;
+  $('team').innerHTML=`<h2>Team</h2><p class="note">Agreed levels, with the role's expected level in brackets. Use Show review to open a designer's review below.</p><div class="scroll"><table><thead><tr><th></th><th>Name</th><th>Role</th><th>Submitted</th>${PIL.map(p=>`<th class="c">${esc(p.n)}</th>`).join('')}<th class="c">Status</th></tr></thead><tbody>`+
+    R.map((r,k)=>`<tr class="${k===sel?'sel':''}"><td>${k===sel?'<span class="note">Open below</span>':`<button class="btn sm" data-open="${k}" type="button">Show review</button>`}</td><td>${esc(r.D.name)}</td><td>${r.role?ROLE[r.role]:'Not set'}</td><td>${esc(uk(r.D.d))}</td>${PIL.map((_,i)=>{const a=r.agreed[i],e=r.role?EXP[r.role][i]:null;return `<td class="c ${a&&e&&+a<e?'gap':''}">${a?'L'+a:'–'}${e?` (L${e})`:''}</td>`}).join('')}<td class="c">${!r.mDone?'Your view to do':r.agreed.every(Boolean)?'Agreed':'In review'}</td></tr>`).join('')+`</tbody></table></div>`;
+}
+function piecesHTML(r){return `<div class="pieces">${r.D.work.map((w,i)=>`<div><span class="note">${PIECE_M[i]}</span><b>${esc(w.n)}</b>${esc(w.l)}</div>`).join('')}</div>`}
+function managerForm(r){
+  const opt=(i,v)=>`<option value="">Choose…</option>`+PIL[i].o.map((t,k)=>`<option value="${k}" ${v===k?'selected':''}>${esc(they(t))}</option>`).join('')+NA.map((t,k)=>`<option value="${5+k}" ${v===5+k?'selected':''}>${esc(t)}</option>`).join('');
+  let h=`<h3>Step 1: your view, before you see theirs</h3><p class="note">Answer about the same 3 pieces of work, one piece at a time. The designer's answers stay hidden until you finish.</p>`;
+  h+=[0,1,2].map(w=>{const m=r.M.p[w],done=m.a.filter(v=>v!=null).length;
+    return `<details class="mp" open><summary><span>Piece ${w+1}: ${esc(r.D.work[w].n)} <span class="note">(${esc(PIECE_M[w])})</span></span><span class="note">${done} of 6 answered</span></summary><div class="mpb">`+
+      PIL.map((p,i)=>`<div class="mrow"><label for="m${w}${i}"><b>${i+1}. ${esc(p.n)}</b><span>${esc(p.qm||p.q)}</span></label><select id="m${w}${i}" data-m="${w}|${i}">${opt(i,m.a[i])}</select></div>`).join('')+
+      `<div class="mrow"><div><b>7. What limited this work?</b><span>Select all that apply.</span></div><div class="lims">${LIM.map((t,k)=>`<label><input type="checkbox" data-ml="${w}|${k}" ${m.lim.includes(k)?'checked':''}>${esc(t)}</label>`).join('')}</div></div>`+
+      `<div class="mrow"><label for="mc${w}"><b>8. What did they do about it?</b><span>About the limits ticked above.</span></label><select id="mc${w}" data-mc="${w}"><option value="">Choose…</option>${O7B.map((t,k)=>`<option value="${k}" ${m.act===k?'selected':''}>${esc(they(t))}</option>`).join('')}<option value="5" ${m.act===5?'selected':''}>Nothing limited this work</option></select></div></div></details>`}).join('');
+  const ready=r.M.p.every(x=>x.a.every(v=>v!=null));
+  return h+`<div class="btns" style="margin-top:16px;justify-content:flex-end;align-items:center">${ready?'':'<span class="note">Answer all 18 pillar questions first.</span>'}<button class="btn solid" id="reveal" type="button" ${ready?'':'disabled'}>Show the comparison</button></div>`;
+}
+function compare(r){
+  const role=r.role;
+  let h=`<h3>Step 2: compare and agree</h3><div class="scroll"><table><thead><tr><th>Pillar</th><th class="c">Designer<br>1 · 2 · 3</th><th class="c">Designer suggests</th><th class="c">You<br>1 · 2 · 3</th><th class="c">You suggest</th><th class="c">Role expects</th><th class="c">Picture</th><th class="c">Agreed</th><th class="c">Gap to role</th><th>Evidence for the agreed level</th><th>Disagreement noted</th></tr></thead><tbody>`;
+  PIL.forEach((p,i)=>{const ds=sugg(r.D.view,i),ms=sugg(r.M,i),e=role?EXP[role][i]:null,a=r.agreed[i],diff=ds&&ms?Math.abs(ds-ms):0;
+    const g=`<div class="g" aria-label="Designer L${ds||'?'}, you L${ms||'?'}, expected L${e||'?'}">${[1,2,3,4,5].map(L=>`<i class="${ms&&L<=ms?'m':ds&&L<=ds?'d':''} ${e===L?'x':''}"></i>`).join('')}</div>`;
+    const gap=a&&e?(+a-e):null;
+    h+=`<tr><td><strong>${esc(p.n)}</strong></td><td class="c">${r.D.view.p.map(x=>lv(x.a[i])).join(' · ')}</td><td class="c ${diff>=2?'flag':''}"><strong>${ds?'L'+ds:'Set in review'}</strong></td><td class="c">${r.M.p.map(x=>lv(x.a[i])).join(' · ')}</td><td class="c ${diff>=2?'flag':''}"><strong>${ms?'L'+ms:'Set in review'}</strong></td><td class="c">${e?'L'+e:role?'Not set':'Pick role'}</td><td class="c">${g}</td>
+      <td class="c"><select aria-label="Agreed level, ${esc(p.n)}" data-ag="${i}"><option value="">–</option>${[1,2,3,4,5].map(L=>`<option value="${L}" ${+a===L?'selected':''}>L${L}</option>`).join('')}</select></td>
+      <td class="c ${gap<0?'gap':''}">${gap==null?'':gap===0?'Meets':(gap>0?'+':'−')+Math.abs(gap)}</td>
+      <td><textarea aria-label="Evidence, ${esc(p.n)}" data-ev="${i}" rows="2">${esc(r.ev[i])}</textarea></td><td><textarea aria-label="Disagreement, ${esc(p.n)}" data-dis="${i}" rows="2">${esc(r.dis[i])}</textarea></td></tr>`});
+  h+=`</tbody></table></div><div class="key"><span><b style="background:color-mix(in srgb,var(--ink) 35%,transparent)"></b>Designer's view</span><span><b style="background:var(--ink)"></b>Your view</span><span><b style="box-shadow:inset 0 0 0 2px var(--acc)"></b>Role expects</span><span><b style="background:var(--flag)"></b>Views differ by 2 or more: open the work together</span></div>`;
+  h+=`<h3>What limited the work (evidence for Ownership and independence)</h3><div class="scroll"><table><thead><tr><th>Piece</th><th>Designer: limited by</th><th>Designer: what was done</th><th>You: limited by</th><th>You: what was done</th></tr></thead><tbody>`+
+    [0,1,2].map(w=>{const d=r.D.view.p[w],m=r.M.p[w],L=x=>x.lim.map(k=>LIM[k]).join(', ')||'–',A=x=>x.act==null?'–':x.act===5?'Nothing limited it':`${they(O7B[x.act])} (L${x.act+1})`;
+      return `<tr><td>${esc(r.D.work[w].n)}</td><td>${esc(L(d))}</td><td>${esc(A(d))}</td><td>${esc(L(m))}</td><td>${esc(A(m))}</td></tr>`}).join('')+`</tbody></table></div>`;
+  const notes=[];r.D.view.p.forEach((x,w)=>x.nc.forEach((t,i)=>{if(t)notes.push(`<li><strong>${esc(r.D.work[w].n)}, ${esc(PIL[i].n)}:</strong> ${esc(t)}</li>`)}));
+  h+=notes.length?`<p class="note" style="margin-top:10px">Where the designer chose \u201cLimited by constraints\u201d, they wrote:</p><ul style="font-size:14px">${notes.join('')}</ul>`:'';
+  h+=`<h3>Partner feedback</h3><p class="note" style="margin-bottom:6px">${r.D.fb?'From the designer: '+esc(r.D.fb):'The designer attached none.'}</p><label class="l" for="pn">Your notes from partner conversations (not scored)</label><textarea id="pn" rows="2">${esc(r.notes)}</textarea>`;
+  h+=`<h3>Development plan</h3><div class="scroll"><table><thead><tr><th>Pillar to grow</th><th class="c">Level now</th><th class="c">Target</th><th>Actions</th><th>Support needed</th><th>Check-in</th></tr></thead><tbody>`+
+    r.pdp.map((x,k)=>`<tr><td><select aria-label="Pillar to grow ${k+1}" data-pp="${k}|p"><option value="">Choose…</option>${PIL.map((p,i)=>`<option value="${i}" ${x.p===String(i)?'selected':''}>${esc(p.n)}</option>`).join('')}</select></td><td class="c">${x.p!==''&&r.agreed[+x.p]?'L'+r.agreed[+x.p]:'–'}</td><td class="c"><select aria-label="Target ${k+1}" data-pp="${k}|t"><option value="">–</option>${[2,3,4,5].map(L=>`<option value="${L}" ${x.t===String(L)?'selected':''}>L${L}</option>`).join('')}</select></td><td><textarea data-pp="${k}|a" rows="2" aria-label="Actions ${k+1}">${esc(x.a)}</textarea></td><td><textarea data-pp="${k}|s" rows="2" aria-label="Support ${k+1}">${esc(x.s)}</textarea></td><td><input type="date" data-pp="${k}|d" value="${esc(x.d)}" aria-label="Check-in ${k+1}"></td></tr>`).join('')+`</tbody></table></div>`;
+  h+=`<div class="btns" style="margin-top:18px"><button class="btn" id="editm" type="button">Edit my answers</button><button class="btn solid" id="dl" type="button">Download this review (CSV)</button><button class="btn" id="dlall" type="button">Download all reviews (CSV)</button><button class="btn" id="copy" type="button">Copy as table</button></div><div id="cpmsg"></div><textarea id="cpbox" readonly aria-label="Text to copy"></textarea>`;
+  return h;
+}
+function renderRev(){
+  const r=R[sel];$('rev').hidden=!r;if(!r)return;
+  $('rev').innerHTML=`<div class="rhead"><div><h2>${esc(r.D.name||'No name given')}</h2><p class="note">Submitted ${esc(uk(r.D.d))}</p></div><div class="btns" style="align-items:end"><div><label class="l" for="rrole">Their role (sets the expected levels)</label><select id="rrole"><option value="">Choose role\u2026</option>${Object.entries(ROLE).map(([k,v])=>`<option value="${k}" ${r.role===k?'selected':''}>${v}</option>`).join('')}</select></div><button class="btn sm" id="rm" type="button">Remove</button></div></div>`+piecesHTML(r)+(r.mDone?compare(r):managerForm(r));
+}
+const render=()=>{renderTeam();renderRev();window.claude?.hot?.snapshot?.(()=>({R,sel,EXP}))};
+
+function tsv(list){
+  const L=[['Name','Role','Submitted','Pillar','Designer suggests','You suggest','Role expects','Agreed','Gap to role','Evidence','Disagreement'].join('\t')];
+  for(const r of list)PIL.forEach((p,i)=>{const ds=sugg(r.D.view,i),ms=sugg(r.M,i),e=r.role?EXP[r.role][i]:null,a=r.agreed[i];
+    L.push([r.D.name,r.role?ROLE[r.role]:'',r.D.d,p.n,ds?'L'+ds:'Set in review',ms?'L'+ms:'Set in review',e?'L'+e:'',a?'L'+a:'',a&&e?(+a-e):'',r.ev[i],r.dis[i]].map(x=>String(x).replace(/\s+/g,' ')).join('\t'))});
+  L.push('',['Name','Pillar to grow','Level now','Target','Actions','Support','Check-in'].join('\t'));
+  for(const r of list)r.pdp.filter(x=>x.p!=='').forEach(x=>L.push([r.D.name,PIL[+x.p].n,r.agreed[+x.p]?'L'+r.agreed[+x.p]:'',x.t?'L'+x.t:'',x.a,x.s,x.d].map(v=>String(v).replace(/\s+/g,' ')).join('\t')));
+  return L.join('\n');
+}
+function csv(list){
+  const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['Name','Role','Submitted','Section','Pillar or piece','Designer: piece 1','Designer: piece 2','Designer: piece 3','Designer suggests','You: piece 1','You: piece 2','You: piece 3','You suggest','Role expects','Agreed','Gap to role','Evidence','Disagreement or notes']];
+  for(const r of list){const base=[r.D.name,r.role?ROLE[r.role]:'',uk(r.D.d)];
+    r.D.work.forEach((w,k)=>rows.push([...base,'Work',PIECE_M[k],w.n,w.l]));
+    PIL.forEach((p,i)=>{const ds=sugg(r.D.view,i),ms=sugg(r.M,i),e=r.role?EXP[r.role][i]:null,a=r.agreed[i];
+      const nc=r.D.view.p.map(x=>(x.nc||[])[i]).filter(Boolean).join('; ');
+      rows.push([...base,'Level',p.n,...r.D.view.p.map(x=>lv(x.a[i])),ds?'L'+ds:'Agree in review',...r.M.p.map(x=>lv(x.a[i])),ms?'L'+ms:'Agree in review',e?'L'+e:'',a?'L'+a:'',a&&e?(+a-e):'',r.ev[i],[r.dis[i],nc&&('Limits noted by designer: '+nc)].filter(Boolean).join(' / ')])});
+    r.D.view.p.forEach((x,w)=>rows.push([...base,'Limits',PIECE_M[w],x.lim.map(k=>LIM[k]).join(', '),x.act!=null&&x.act<5?they(O7B[x.act]):'','', '', r.M.p[w].lim.map(k=>LIM[k]).join(', '),r.M.p[w].act!=null&&r.M.p[w].act<5?they(O7B[r.M.p[w].act]):'']));
+    r.pdp.filter(x=>x.p!=='').forEach(x=>rows.push([...base,'Plan',PIL[+x.p].n,'','','','','','','','','',r.agreed[+x.p]?'L'+r.agreed[+x.p]:'',x.t?'Target L'+x.t:'',x.a,[x.s&&('Support: '+x.s),x.d&&('Check-in: '+x.d)].filter(Boolean).join(' / ')]));
+    if(r.D.fb||r.notes)rows.push([...base,'Partners','','','','','','','','','','','','',r.D.fb,r.notes]);
+  }
+  return '\ufeff'+rows.map(x=>x.map(q).join(',')).join('\r\n');
+}
+async function download(list,name){
+  const d=window.claude?.use?await window.claude.use('downloads'):null;
+  if(!d){try{const u=URL.createObjectURL(new Blob([csv(list)],{type:'text/csv'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('cpmsg').textContent='Saved to your downloads.'}catch(e){$('cpmsg').textContent='Download is not available here. Use Copy as table instead.'}return}
+  try{await d.save({filename:name,data:csv(list)});$('cpmsg').textContent='Saved. Open it in Google Sheets, Numbers or any spreadsheet app.'}
+  catch(err){$('cpmsg').textContent=err&&err.code==='declined'?'Download cancelled.':'Download did not work. Use Copy as table instead.'}
+}
+function copy(t,ok){navigator.clipboard.writeText(t).then(()=>{$('cpmsg').textContent=ok;$('cpbox').style.display='none'}).catch(()=>{$('cpmsg').textContent='Copy was blocked. Select the text below and copy it.';const x=$('cpbox');x.value=t;x.style.display='block';x.select()})}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='add'){const found=$('codes').value.match(CODE_RE)||[];if(!found.length){$('err').textContent='No code found. Codes start with DLR2.';return}
+    Promise.allSettled(found.map(decode)).then(out=>{let bad=0;out.forEach(o=>{if(o.status==='fulfilled'){R.push(newReview(o.value));sel=R.length-1}else bad++});
+      $('err').textContent=bad?`${bad} code${bad>1?'s':''} could not be read. Ask the designer to copy it again.`:'';$('codes').value='';render()});return}
+  if(b.dataset.open!=null){sel=+b.dataset.open;render();$('rev').scrollIntoView({block:'start'});return}
+  if(b.id==='rm'){R.splice(sel,1);sel=R.length?0:-1;render();return}
+  if(b.id==='reveal'){R[sel].mDone=true;render();return}
+  if(b.id==='editm'){R[sel].mDone=false;render();return}
+  if(b.id==='copy'){copy(tsv([R[sel]]),'Copied. Paste into any spreadsheet.');return}
+  if(b.id==='dl'){const r=R[sel];download([r],`Level review ${(r.D.name||'designer').replace(/[^A-Za-z0-9 _-]/g,'')} ${r.D.d}.csv`);return}
+  if(b.id==='dlall'){download(R,`Level reviews ${today()}.csv`);return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='codes'){e.preventDefault();$('add').click()}});
+document.addEventListener('change',e=>{
+  const t=e.target,r=R[sel];
+  if(t.dataset.exp){const [ro,i]=t.dataset.exp.split('|'),v=parseInt(t.value,10);EXP[ro][+i]=v>=1&&v<=5?v:null;render();return}
+  if(!r)return;
+  if(t.id==='rrole'){r.role=t.value;render();return}
+  if(t.dataset.m){const [w,i]=t.dataset.m.split('|').map(Number);r.M.p[w].a[i]=t.value===''?null:+t.value;renderRev();return}
+  if(t.dataset.ml){const [w,k]=t.dataset.ml.split('|').map(Number),p=r.M.p[w];
+    if(t.checked){p.lim=k===5?[5]:[...p.lim.filter(x=>x!==5),k];if(k===5)p.act=5}else p.lim=p.lim.filter(x=>x!==k);renderRev();return}
+  if(t.dataset.mc){r.M.p[+t.dataset.mc].act=t.value===''?null:+t.value;return}
+  if(t.dataset.ag){r.agreed[+t.dataset.ag]=t.value;render();return}
+  if(t.dataset.pp){const [k,f]=t.dataset.pp.split('|');r.pdp[+k][f]=t.value;if(f==='p'||f==='t')renderRev();return}
+});
+document.addEventListener('input',e=>{
+  const t=e.target,r=R[sel];if(!r)return;
+  if(t.dataset.ev)r.ev[+t.dataset.ev]=t.value;
+  if(t.dataset.dis)r.dis[+t.dataset.dis]=t.value;
+  if(t.id==='pn')r.notes=t.value;
+  if(t.dataset.pp&&t.tagName==='TEXTAREA'){const [k,f]=t.dataset.pp.split('|');r.pdp[+k][f]=t.value}
+  window.claude?.hot?.snapshot?.(()=>({R,sel,EXP}));
+});
+function start(d){if(d&&Array.isArray(d.R)&&d.R.every(r=>r&&r.D&&r.D.view&&'role' in r)){R=d.R;sel=d.sel??-1;EXP=d.EXP||EXP}renderExp();render()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
