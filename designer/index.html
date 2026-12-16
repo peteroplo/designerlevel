@@ -3,101 +3,160 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Designer level review</title>
-<meta name="claude:search" content="A prototype review form for designers. They read six pillars with level descriptions, name three real pieces of work, and answer the same factual questions about each one, one question at a time. At the end they see where their own answers place them per pillar and copy a short code for their manager. Like a self-assessment or career ladder check-in.">
+<title>Designer level assessment · Tandem Design</title>
+<meta name="claude:search" content="A review form for designers. They name three real pieces of work and answer the same factual questions about each one, one question at a time. At the end they see where their own answers place them per pillar and copy a code for their manager. Like a self-assessment or career ladder check-in.">
+<meta name="color-scheme" content="dark light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600&display=swap" rel="stylesheet">
 <style>
-/* VOICE work tool, calm and exact
-   IDEA a review card that walks through three real pieces of work, then reads back like a ladder
-   PICTURE the large question card; at the end, a five-step ladder per pillar
-   COLOUR aluminium ground, black ink, orange only for prompts that need action
-   TYPE Geist throughout
-   LAYOUT one centred column of 800px on every screen */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111214,#ececee);--mut:light-dark(#5b5f66,#9a9ea6);--line:light-dark(#d3d5d9,#2e3136);--acc:#ff4f00;--soft:light-dark(#f3f4f5,#25282c);--brand:light-dark(#006142,#7BF15F)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{
+  color-scheme:dark;
+  --surface-canvas:light-dark(#f8f7f5,#081210);--surface-primary:light-dark(#ffffff,#0f1917);--surface-secondary:light-dark(#f3f3f3,#1c2523);--surface-emphasised:light-dark(#c2f9b2,#00442f);
+  --content-primary:light-dark(#081210,#f8f7f5);--content-secondary:light-dark(#2d3634,#ced0cf);--content-tertiary:light-dark(#666b6a,#878c8b);--content-active:light-dark(#006142,#7bf15f);--content-on-emphasised:light-dark(#1c2523,#f8f7f5);
+  --outline-primary:light-dark(#e6e7e7,#1c2523);--outline-secondary:light-dark(#ced0cf,#2d3634);
+  --action-bg-primary:light-dark(#006142,#7bf15f);--action-content-on-primary:light-dark(#ffffff,#081210);--action-bg-secondary:light-dark(#d3fff6,#123609);--action-content-on-secondary:light-dark(#00442f,#a0f48c);--action-outline-secondary:light-dark(#006142,#a0f48c);
+  --input-bg:light-dark(#ffffff,#0f1917);--input-outline:light-dark(#ced0cf,#2d3634);--input-outline-active:light-dark(#006142,#7bf15f);--input-placeholder:light-dark(#666b6a,#878c8b);
+  --warning-bg:light-dark(#fbf2e8,#2a1804);--warning-content:light-dark(#a05f03,#d78e32);--error-content:light-dark(#c43b2c,#d26658);
+  --chart-empty:light-dark(#e6e7e7,#2d3634);--state-layer:light-dark(#081210,#ffffff);--logo:light-dark(#006142,#ffffff);
+  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:24px;--radius-2xl:32px;--radius-full:999px;--gutter:5vw;
+  --display:"Clash Display","Plus Jakarta Sans",system-ui,sans-serif;--body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* legacy names used by the tool styles, mapped to Richmond */
+  --bg:var(--surface-canvas);--card:var(--surface-primary);--ink:var(--content-primary);--mut:var(--content-secondary);--line:var(--outline-secondary);--soft:var(--surface-secondary);--acc:var(--warning-content);--flag:var(--warning-bg);--brand:var(--input-outline-active);
+}
+@media (prefers-color-scheme:light){:root{color-scheme:light}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
-button,input,textarea,select{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body{background:var(--surface-canvas);color:var(--content-primary);font:400 16px/24px var(--body);letter-spacing:-.1px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:2px solid var(--content-active);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3,h4{text-wrap:balance}
+.wrap{width:100%;max-width:calc(1440px + 2 * var(--gutter));margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter)}
+/* Navbar */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface-primary) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--outline-primary)}
+header.top .wrap{display:flex;align-items:center;gap:16px;height:72px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--logo);text-decoration:none;margin-right:auto}
+.brand svg{height:28px;width:auto;display:block}
+.brand span{color:var(--content-secondary);font-size:14px;font-weight:500;padding-left:12px;border-left:1px solid var(--outline-secondary)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--content-secondary);text-decoration:none;font:600 14px/16px var(--body);letter-spacing:.2px;padding:10px 12px;border-radius:var(--radius-sm)}
+.back:hover{color:var(--content-primary);background:var(--surface-secondary)}
+.back svg{width:18px;height:18px}
+@media (max-width:480px){.brand span{display:none}}
+/* Buttons: Button-large / medium, state layer 4% hover, 10% pressed */
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:var(--radius-md);border:1px solid var(--action-outline-secondary);background:var(--action-bg-secondary);color:var(--action-content-on-secondary);font:600 16px/18px var(--body);letter-spacing:.2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-decoration:none}
+.btn::before{content:"";position:absolute;inset:0;background:var(--state-layer);opacity:0;z-index:-1;transition:opacity .15s}
+.btn:hover::before{opacity:.04}.btn:active::before{opacity:.10}
+.btn.solid{background:var(--action-bg-primary);color:var(--action-content-on-primary);border-color:transparent}
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px;line-height:16px}
+.btn:disabled{opacity:.25;cursor:default}.btn:disabled::before{opacity:0}
+/* Inputs (Richmond Input) */
+input[type=text],input[type=date],input:not([type]),textarea,select{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--input-outline);border-radius:var(--radius-md);background:var(--input-bg);color:var(--content-primary);font-size:16px;line-height:24px}
+input::placeholder,textarea::placeholder{color:var(--input-placeholder)}
+input:focus,textarea:focus,select:focus,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;border-color:var(--input-outline-active);box-shadow:0 0 0 1px var(--input-outline-active)}
+input[type=checkbox]{accent-color:var(--action-bg-primary)}
+input[type=checkbox]:focus-visible{box-shadow:none;outline:2px solid var(--input-outline-active);outline-offset:2px}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:var(--radius-full);background:var(--surface-secondary);color:var(--content-secondary);font:600 12px/14px var(--body);letter-spacing:.2px;white-space:nowrap}
+
 </style>
 </head>
 <body>
 <style>
-.col{max-width:820px;margin:0 auto;padding:clamp(24px,4vw,44px) 16px 64px}
-h1{font-size:clamp(32px,4.2vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0 0 8px}
-.note{margin:0;font-size:14px;color:var(--mut)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3.4vw,40px);margin-top:22px;min-height:440px;display:flex;flex-direction:column}
-.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-bottom:14px}
-.bar i{display:block;height:100%;background:var(--ink);transition:width .25s}
-.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:18px}
-.chip{display:inline-block;background:var(--soft);border-radius:6px;padding:4px 10px;font-size:14px;margin-bottom:14px;color:var(--ink)}
-.qt{font-size:clamp(21px,2.6vw,27px);line-height:1.3;letter-spacing:-.01em;font-weight:500;margin:0 0 20px;text-wrap:pretty}
-.sub{margin:-10px 0 18px;color:var(--mut);font-size:15px}
+.tool{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start;padding-top:clamp(32px,4vw,56px);padding-bottom:80px}
+.rail{position:sticky;top:104px}
+h1{font-family:var(--display);font-size:clamp(32px,3.2vw,48px);line-height:1.02;letter-spacing:-.3px;font-weight:600;margin:0 0 12px}
+.rail>p{margin:0 0 28px;color:var(--content-secondary)}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--outline-primary)}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--outline-primary);color:var(--content-tertiary);font-size:14px;line-height:20px}
+.steps li i{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--outline-secondary);display:grid;place-items:center;font:600 11px/1 var(--body);font-style:normal}
+.steps li.done{color:var(--content-secondary)}
+.steps li.done i{background:var(--action-bg-primary);border-color:transparent;color:var(--action-content-on-primary)}
+.steps li.now{color:var(--content-primary);font-weight:600}
+.steps li.now i{border-color:var(--content-active);box-shadow:inset 0 0 0 4px var(--surface-canvas);background:var(--content-active)}
+.steps li small{font-size:12px;font-weight:500;color:var(--content-tertiary)}
+.steps li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1000px){.tool{grid-template-columns:minmax(0,1fr);gap:24px}.rail{position:static}.steps{display:none}.rail>p{margin-bottom:0}}
+.note{margin:0;font-size:14px;line-height:20px;color:var(--content-secondary)}
+.card{background:var(--surface-primary);border-radius:var(--radius-2xl);padding:clamp(24px,3.4vw,48px);min-height:520px;display:flex;flex-direction:column}
+.card.end{min-height:0}
+.bar{height:8px;border-radius:var(--radius-full);background:var(--chart-empty);overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;border-radius:var(--radius-full);background:var(--action-bg-primary);transition:width .25s}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:500 12px/16px var(--body);letter-spacing:.1px;color:var(--content-tertiary);margin-bottom:20px;text-transform:none}
+.chip{display:inline-flex;align-self:flex-start;align-items:center;min-height:28px;background:var(--surface-secondary);border-radius:var(--radius-full);padding:4px 12px;font:600 12px/16px var(--body);letter-spacing:.2px;margin-bottom:20px;color:var(--content-secondary)}
+.qt{font-family:var(--display);font-size:clamp(24px,2.4vw,34px);line-height:1.15;letter-spacing:-.2px;font-weight:600;margin:0 0 16px;max-width:30ch;text-wrap:balance}
+.sub{margin:-4px 0 24px;color:var(--content-secondary);font-size:16px;line-height:24px;max-width:64ch}
 .opts{display:grid;gap:8px}
-.opts button{text-align:left;min-height:50px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--soft);cursor:pointer;line-height:1.4}
-.opts button:hover{border-color:var(--ink)}
-.opts button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
-.opts .na{background:transparent;color:var(--mut)}
-.nah{font-size:14px;color:var(--mut);margin:4px 0 2px}
-.opts .ck{display:flex;align-items:center;gap:12px}
-.opts .ck::before{content:'';flex:none;width:20px;height:20px;border:2px solid currentColor;border-radius:4px;box-sizing:border-box}
-.opts .ck[aria-pressed=true]::before{background:var(--card);box-shadow:inset 0 0 0 3px var(--ink);border-color:var(--card)}
-.how{margin:0 0 6px;padding-left:20px;color:var(--mut);font-size:15px}
-.how li{margin-bottom:4px}
-.gl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;font-size:15px;margin:0}
-.gl dt{font-weight:500}.gl dd{margin:0}
+.opts button{position:relative;isolation:isolate;overflow:hidden;text-align:left;min-height:56px;padding:14px 18px;border:1px solid var(--outline-secondary);border-radius:var(--radius-md);background:var(--surface-canvas);cursor:pointer;font-size:16px;line-height:22px;transition:border-color .15s}
+.opts button::before{content:"";position:absolute;inset:0;background:var(--state-layer);opacity:0;z-index:-1}
+.opts button:hover::before{opacity:.04}
+.opts button:hover{border-color:var(--content-tertiary)}
+.opts button[aria-pressed=true]{background:var(--surface-emphasised);color:var(--content-on-emphasised);border-color:var(--content-active);box-shadow:inset 0 0 0 1px var(--content-active)}
+.opts .na{background:transparent;color:var(--content-secondary);border-style:dashed}
+.nah{font-size:14px;line-height:20px;color:var(--content-tertiary);margin:8px 0 4px}
+.nah strong{color:var(--content-secondary)}
+.opts .ck{display:flex;align-items:center;gap:14px}
+.opts .ck::after{content:'';order:-1;flex:none;width:20px;height:20px;border:1.5px solid var(--content-tertiary);border-radius:6px;box-sizing:border-box}
+.opts .ck[aria-pressed=true]::after{background:var(--action-bg-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.2l3 3 6-6.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;border-color:transparent}
+@media (prefers-color-scheme:dark){.opts .ck[aria-pressed=true]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.2l3 3 6-6.4' fill='none' stroke='%23081210' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+.how{margin:0 0 8px;padding-left:20px;color:var(--content-secondary);font-size:16px;line-height:24px}
+.how li{margin-bottom:6px}
+.gl{display:grid;grid-template-columns:160px minmax(0,1fr);gap:8px 16px;font-size:14px;line-height:20px;margin:0;color:var(--content-secondary)}
+.gl dt{font-weight:600;color:var(--content-primary)}.gl dd{margin:0}
 @media(max-width:560px){.gl{grid-template-columns:minmax(0,1fr)}.gl dd{margin-bottom:6px}}
-.sep{height:1px;background:var(--line);margin:6px 0}
-.f{display:grid;gap:4px;margin-top:14px}
-.f label{font-size:14px;color:var(--mut)}
-.f input,.f textarea,.f select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
-.f textarea{min-height:110px;resize:vertical}
-.f input:focus,.f textarea:focus,.f select:focus,.f input:focus-visible,.f textarea:focus-visible,.f select:focus-visible{outline:none;border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
-.pc{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
-.pc h3{margin:0;font-size:16px;font-weight:600}
+.sep{height:1px;background:var(--outline-primary);margin:8px 0}
+.f{display:grid;gap:6px;margin-top:16px}
+.f label{font:600 14px/16px var(--body);letter-spacing:.2px;color:var(--content-secondary)}
+.f textarea{min-height:120px;resize:vertical}
+.pc{border-top:1px solid var(--outline-primary);padding-top:20px;margin-top:24px}
+.pc h3{margin:0;font-size:16px;line-height:20px;font-weight:700}
 .row2{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-.nav{display:flex;justify-content:space-between;gap:10px;margin-top:auto;padding-top:28px;flex-wrap:wrap}
-.btn{min-height:46px;padding:0 18px;border:1px solid var(--ink);border-radius:9px;background:transparent;cursor:pointer;font-weight:500}
-.btn.solid{background:var(--ink);color:var(--card)}
-.btn:disabled{opacity:.35;cursor:default}
-.ghost{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:14px;min-height:44px;padding:0}
-details.ref{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-details.ref>summary{cursor:pointer;padding:12px 16px;font-weight:500;min-height:46px}
-.pref{padding:4px 16px 16px}
-.pref h4{margin:16px 0 4px;font-size:16px}
-.pref p{margin:0 0 8px;font-size:15px}
-.pref ul{margin:0 0 8px;padding-left:20px;font-size:15px}
-.lvt{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 12px;font-size:14px;border-top:1px solid var(--line);padding-top:8px}
-.lvt b{font-weight:500}
-@media(max-width:560px){.lvt{grid-template-columns:minmax(0,1fr)}}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:32px;flex-wrap:wrap}
+.ghost{background:none;border:0;color:var(--content-secondary);text-decoration:underline;cursor:pointer;font-size:14px;min-height:44px;padding:0}
 </style>
-<main class="col">
-  <h1>Designer level review</h1>
-  <section class="card" id="card" aria-live="polite"></section>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://peteroplo.github.io/designerlevel/" aria-label="Designer level assessment, home">
+      <svg viewBox="0 0 183 40" role="img" aria-label="Tandem"><g fill="currentColor"><path d="M123.414 9.75049C116.648 9.75049 110.38 15.2242 110.38 23.4892C110.38 32.3449 116.815 37.4962 124.075 37.4962C130.51 37.4962 134.746 33.7937 136.176 29.2331L130.787 27.5691C129.905 30.1462 127.925 32.1297 124.077 32.1297C120.229 32.1297 116.927 29.2852 116.763 25.3125H136.342C136.398 25.2053 136.509 24.3473 136.509 23.3289C136.505 15.0639 131.664 9.75049 123.415 9.75049M116.923 20.7528C117.144 17.9615 119.453 14.9568 123.469 14.9568C127.868 14.9568 129.957 17.6932 130.068 20.7528H116.924H116.923Z"/><path d="M180.076 32.8844V19.8104C180.076 12.8338 175.456 9.80359 170.616 9.80359C167.149 9.80359 164.015 10.9935 161.925 14.4552C160.494 11.3718 157.415 9.80359 153.896 9.80359C150.871 9.80359 147.514 11.2106 145.976 13.9129V10.5593H139.872V36.9017H146.196V21.2705C146.196 17.9169 148.34 15.4289 151.752 15.4289C155.383 15.4289 156.92 17.8088 156.92 20.8372V36.9026H163.191V21.2705C163.191 18.0259 165.391 15.4289 168.744 15.4289C172.321 15.4289 173.915 17.7538 173.915 20.8372V33.4941H173.921C173.921 34.5759 174.084 36.3072 174.195 36.9026H180.3C180.25 36.5196 180.117 34.903 180.077 32.8853L180.076 32.8844Z"/><path d="M76.7991 32.142V19.926L76.7804 19.9004C76.5928 14.4258 73.4979 10.1041 67.2254 10.1041C64.2896 10.1041 61.134 11.333 59.3938 14.3291V10.5602H53.2483V36.9017H59.5581V21.8697C59.5581 18.445 61.4616 15.7172 65.0512 15.7172C69.0212 15.7172 70.4907 18.2838 70.4907 21.4942V33.53C70.4907 34.6005 70.6531 36.311 70.7628 36.8998H77.0702C77.0166 36.475 76.7982 34.4972 76.7982 32.142"/><path d="M100.852 2.50092V11.879C98.7551 10.5204 96.2155 9.75048 93.4029 9.75048C85.688 9.75048 79.9946 15.5987 79.9946 23.5972C79.9946 31.5958 85.688 37.4971 93.4029 37.4971C96.3 37.4971 98.9086 36.6827 101.043 35.2443C101.098 35.9412 101.171 36.5888 101.227 36.9074H107.134C107.082 36.4788 106.869 34.4924 106.869 32.1315V2.50092M93.401 31.9135C89.6238 31.9135 86.164 29.0169 86.164 23.5954C86.164 18.1738 89.6238 15.3853 93.401 15.3853C97.1782 15.3853 100.638 18.1757 100.638 23.5954C100.638 29.015 97.2333 31.9135 93.401 31.9135Z"/><path d="M49.3686 10.5602H43.3131L43.3017 12.9429C42.1608 11.4856 39.1416 9.81781 35.5851 9.81781C27.8608 9.81781 22.0271 15.5437 22.0271 23.6523C22.0271 31.7608 27.8608 37.4867 35.5851 37.4867C39.2041 37.4867 42.1731 35.8104 43.3093 34.3502L43.4155 33.97C43.4458 35.0282 43.5813 36.4257 43.678 36.9472H49.6244C49.5712 36.5187 49.357 34.5351 49.357 32.1761L49.3686 10.5593V10.5602ZM35.8021 31.7589C31.3188 31.7589 27.8617 28.083 27.8617 23.6551C27.8617 19.2273 31.3188 15.5484 35.8021 15.5484C40.2854 15.5484 43.5263 19.2244 43.5263 23.6551C43.5263 28.0858 40.1774 31.7589 35.8021 31.7589Z"/><path d="M20.1072 30.0988C19.1208 30.7975 17.5116 31.4783 15.8864 31.137C14.3304 30.8099 13.577 29.6474 13.577 28.4338V16.3468L13.5817 16.3401V2.5H7.44195V6.44809C7.44195 8.77298 6.663 10.5574 3.85324 10.5574H2.5V16.1287H7.36617L7.37088 16.1334V29.0804C7.37088 33.2618 9.93615 36.4002 14.0622 37.2696C14.7948 37.4242 15.5538 37.5 16.3166 37.5C17.8357 37.5 19.3804 37.1976 20.8208 36.6031C21.3629 36.3812 21.8698 36.1167 22.3494 35.8256L20.1092 30.0968L20.1072 30.0988Z"/></g><path fill="#4FEE25" d="M21.4426 10.5602H15.8486V16.1316H21.4426V10.5602Z"/></svg>
+      <span>Design team</span>
+    </a>
+    <a class="back" href="https://peteroplo.github.io/designerlevel/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to home</a>
+  </div>
+</header>
+<main class="wrap tool">
+  <aside class="rail">
+    <h1>Designer level assessment</h1>
+    <p>Check, validate and plan your design progression.</p>
+    <ol class="steps" id="rail" aria-label="Progress"></ol>
+  </aside>
+  <div>
+    <section class="card" id="card" aria-live="polite"></section>
+    <section id="sum" hidden></section>
+  </div>
 </main>
 
 <style>
-.sum{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3.4vw,40px)}
-.sum h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;font-weight:600}
-.sum .lead{color:var(--mut);margin:0 0 18px;max-width:68ch}
-.pl{border-top:1px solid var(--line);padding:16px 0}
+.sum{margin-top:16px;background:var(--surface-primary);border-radius:var(--radius-2xl);padding:clamp(24px,3.4vw,48px)}
+.sum h2{font-family:var(--display);font-size:clamp(28px,3vw,44px);line-height:1.05;letter-spacing:-.3px;margin:0 0 12px;font-weight:600}
+.sum .lead{color:var(--content-secondary);margin:0 0 12px;max-width:64ch;font-size:18px;line-height:28px}
+.pl{border-top:1px solid var(--outline-primary);padding:24px 0}
+.pl:last-child{padding-bottom:0}
 .pl .t{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
-.pl h3{margin:0;font-size:18px;font-weight:600}
-.pl .lv{font-weight:500;white-space:nowrap}
-.lad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0 10px;max-width:420px}
-.lad i{height:12px;border-radius:3px;background:var(--soft);border:1px solid var(--line)}
-.lad i.on{background:var(--ink);border-color:var(--ink)}
-.pl p{margin:0 0 8px;max-width:68ch;font-size:15px}
-.pl .nx{background:var(--soft);border-radius:8px;padding:10px 12px}
-.codebox{font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--soft);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;color:var(--mut);margin:12px 0 0}
-.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-#cpmsg{font-size:14px;color:var(--mut);margin-top:8px;min-height:20px}
+.pl h3{margin:0;font-size:20px;line-height:24px;font-weight:600;letter-spacing:-.2px}
+.pl .lv{font:600 16px/20px var(--body);color:var(--content-active);white-space:nowrap}
+.lad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0 14px;max-width:420px}
+.lad i{height:8px;border-radius:var(--radius-full);background:var(--chart-empty)}
+.lad i.on{background:var(--action-bg-primary)}
+.pl p{margin:0 0 10px;max-width:72ch;font-size:16px;line-height:24px;color:var(--content-secondary)}
+.pl p strong{color:var(--content-primary)}
+.pl .nx{background:light-dark(#d3fff6,#002318);border:1px solid light-dark(#bcf3e6,#002e1f);border-radius:var(--radius-md);padding:14px 16px}
+.pl ul{margin:12px 0 0;padding-left:20px;color:var(--content-secondary)}
+.pl li{margin-bottom:8px}
+.codebox{font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--surface-secondary);border-radius:var(--radius-md);padding:14px 16px;overflow-wrap:anywhere;color:var(--content-secondary);margin:16px 0 0}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+#cpmsg{font-size:14px;color:var(--content-secondary);margin-top:8px;min-height:20px}
 #cpbox{display:none;width:100%;min-height:90px;margin-top:8px;font-size:13px}
 </style>
-<section class="col" id="sum" style="padding-top:0" hidden></section>
 
 <script>
 {
@@ -112,16 +171,16 @@ const PIL=[
       'You read requests carefully and spot gaps in them. You run research with support, such as a usability test or a survey, and use what customers say to explain your choices. Sometimes you suggest a better problem to solve, and you are starting to recognise patterns in our customers and market.',
       'You turn requests into clear problems, backed by evidence, before you design. You know who the work is for and why it matters to the business. You choose the right research method yourself and take an idea through discovery to a decision. You know when to look at the big picture and when to zoom into the detail.',
       'You decide which problems your area should explore next, and why now. You balance customer needs with business goals, cost and risk, and you explain the trade-offs clearly. When people disagree on direction, you bring evidence that narrows the options. Others come to you to understand the customers in your area.',
-      'You shape the direction of design at Tandem. You see opportunities across products, not only in your own area, and you link design work to company strategy. You set how the team does research and discovery, and leadership looks to you when deciding what to build.'],
+      'You shape the direction of design at Tandem. You see opportunities across products and beyond your own area, and you link design work to company strategy. You set how the team does research and discovery, and leadership looks to you when deciding what to build.'],
   q:'How much did you shape what was built, and why?',qm:'How much did they shape what was built, and why?',h:'Most work starts with a request or a company initiative. This is about your part. Rules from the FCA, the business or the systems are normal limits: answer about what you did within them.',
   o:['The problem and the solution were both decided before design started','The problem was given, and design worked out the solution','The problem was made clearer with evidence, such as research or data, before designing','Design helped decide what to build and why, based on evidence','Design set the direction for the team or the company']},
  {n:'Craft and quality',when:'While you work',short:'Designing the thing right',
-  about:'The quality of the work in your own medium: interface, website or brand. Accessibility is part of quality here, not a separate check, and so is honest design that meets Consumer Duty. Quality also means work that is complete and that others can build or use without guessing.',
+  about:'The quality of the work in your own medium: interface, website or brand. Accessibility is part of quality here, and so is honest design that meets Consumer Duty. Quality also means work that is complete and that others can build or use without guessing.',
   ev:['Complete work: all states, edge cases, formats and final copy','Using the design system and brand standards first, and knowing when to extend them','Accessible by default: contrast, text size, screen readers, plain language, readable money information','Clear and honest design that meets Consumer Duty: no dark patterns, nothing hidden','Attention to detail in layout, type, colour, motion and words','A handoff that developers, marketing or partners can use without guessing'],
   roles:'A journey with every state, built in the design system and checked with Stark (app). Responsive pages in Webflow that load fast and work with a screen reader (website). A campaign set across channels, on brand, with readable rates and alt text (brand).',
   lv:['You use the design system or brand guidelines with close review. You know the basics of accessibility, such as contrast and text size, and you check them with Stark. Your work needs changes before it is ready, and you learn from each review.',
       'You deliver complete work, with states, edge cases, formats and copy, but need review on new or complex work. You design to WCAG 2.2 AA with support and think about screen readers, font scaling and plain language. Your work is consistent with the system.',
-      'You deliver high-quality work on your own, with little rework. Accessibility is part of how you design, not a final check. You use the design system or brand standards first, know when breaking them is right, and write down why. Your handoff lets others build or use the work without guessing.',
+      'You deliver high-quality work on your own, with little rework. Accessibility is part of how you design from the start. You use the design system or brand standards first, know when breaking them is right, and write down why. Your handoff lets others build or use the work without guessing.',
       'You set the quality bar for your area. You add components, guidelines or templates that others use, and you run accessibility and Consumer Duty checks for your area with compliance. In crits you link detail to principles, and other people’s work improves because of your feedback.',
       'You own the design language and the quality standard across Tandem. You set how the team meets accessibility and Consumer Duty, and you shape the design system and the brand so quality holds without you in the room.'],
   q:'How would you describe the quality of this work?',h:'Quality includes accessibility, such as contrast, text size and screen readers. Our standards are the design system and the brand guidelines.',
@@ -215,21 +274,54 @@ function suggest(levels){const n=levels.filter(x=>x!=null).sort((a,b)=>a-b);retu
 function emptyView(){return {p:[0,1,2].map(()=>({a:[null,null,null,null,null,null],lim:[],act:null,nc:['','','','','','']}))}}
 const shuffle=(n,key)=>{let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;h=h%2147483646+1;const ix=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=h*16807%2147483647;const j=h%(i+1);[ix[i],ix[j]]=[ix[j],ix[i]]}return ix};
 
-/* ---------- Result code: DLR1.<role>.<yymmdd>.<27 answer chars>[.z<text>] ---------- */
 const RC={app:'a',web:'w',brand:'b'},CR={a:'app',w:'web',b:'brand'};
 const b64u={to:u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
   from:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(s+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0))}};
 const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+/* ---------- Result code v3: DL3 + base64url( 12-byte packed answers and date + text ) ----------
+   Packed: days since 2026-01-01 (r4096); per piece 6 answers (r8, 7 = none), limits mask (r64), action (r7, 6 = none); text flag (r2).
+   Text: name, 3 x (work name, link without https://), feedback, then constraint notes as "<w*6+i>:<text>", joined by U+001F, deflated when shorter. */
+const EPOCH=Date.UTC(2026,0,1);
+const US='\u001f';
+const TOK=['https://www.figma.com/design/','https://www.figma.com/file/','https://www.figma.com/proto/','.atlassian.net/browse/','.atlassian.net/wiki/spaces/','?node-id=','https://','www.'];
+const packLink=l=>{l=(l||'').trim().replace(/[\u0000-\u001f]/g,'');if(/figma\.com/i.test(l))l=l.replace(/[?&]t=[A-Za-z0-9-]+$/,'');TOK.forEach((t,k)=>{l=l.split(t).join(String.fromCharCode(k+1))});return l};
+const unpackLink=l=>{TOK.forEach((t,k)=>{l=l.split(String.fromCharCode(k+1)).join(t)});return l};
+const clean=t=>(t||'').trim().replace(/[\u0000-\u001f]/g,' ');
 async function encode(D){
-  let s='';for(const p of D.view.p){s+=p.a.map(v=>v==null?'x':v).join('');let m=0;p.lim.forEach(i=>m|=1<<i);s+=m.toString(16).padStart(2,'0');s+=p.act==null?'x':p.act}
-  const c={};D.view.p.forEach((p,w)=>(p.nc||[]).forEach((t,i)=>{if(p.a[i]===6&&t&&t.trim())c[w+'-'+i]=t.trim()}));
-  const raw=new TextEncoder().encode(JSON.stringify({n:D.name||'',w:D.work,f:D.fb||'',c}));
-  const txt=typeof CompressionStream!=='undefined'?'z'+b64u.to(await pipe(raw,CompressionStream)):'p'+b64u.to(raw);
-  return `DLR2.${(D.d||today()).replace(/-/g,'').slice(2)}.${s}.${txt}`;
+  const d=(D.d||today()).split('-').map(Number),days=Math.max(0,Math.min(4095,Math.round((Date.UTC(d[0],d[1]-1,d[2])-EPOCH)/864e5)));
+  const parts=[clean(D.name)];D.work.forEach(w=>parts.push(clean(w.n),packLink(w.l)));parts.push(clean(D.fb));
+  D.view.p.forEach((p,w)=>(p.nc||[]).forEach((t,i)=>{if(p.a[i]===6&&t&&t.trim())parts.push((w*6+i)+':'+clean(t))}));
+  while(parts.length&&parts[parts.length-1]==='')parts.pop();
+  const raw=new TextEncoder().encode(parts.join(US));
+  let txt=raw,z=0;
+  if(typeof CompressionStream!=='undefined'){const c=await pipe(raw,CompressionStream);if(c.length<raw.length){txt=c;z=1}}
+  let n=BigInt(days);const push=(v,r)=>{n=n*BigInt(r)+BigInt(v)};
+  for(const p of D.view.p){p.a.forEach(v=>push(v==null?7:v,8));let m=0;p.lim.forEach(i=>m|=1<<i);push(m,64);push(p.act==null?6:p.act,7)}
+  push(z,2);
+  const head=new Uint8Array(12);for(let k=11;k>=0;k--){head[k]=Number(n&255n);n>>=8n}
+  const all=new Uint8Array(12+txt.length);all.set(head);all.set(txt,12);
+  return 'DL3'+b64u.to(all);
 }
-const CODE_RE=/DLR2\.\d{6}\.[0-9a-fx]{27}\.[zp][A-Za-z0-9_-]+/g;
+const CODE_RE=/DL3[A-Za-z0-9_-]{16,}|DLR2\.\d{6}\.[0-9a-fx]{27}\.[zp][A-Za-z0-9_-]+/g;
 async function decode(code){
-  const m=String(code).trim().match(/^DLR2\.()(\d{6})\.([0-9a-fx]{27})\.([zp])([A-Za-z0-9_-]+)$/);if(!m)throw new Error('bad');
+  code=String(code).trim();
+  if(code.startsWith('DLR2.'))return decodeV2(code);
+  if(!/^DL3[A-Za-z0-9_-]{16,}$/.test(code))throw new Error('bad');
+  const all=b64u.from(code.slice(3));if(all.length<12)throw new Error('bad');
+  let n=0n;for(let k=0;k<12;k++)n=(n<<8n)|BigInt(all[k]);
+  const pop=r=>{const v=Number(n%BigInt(r));n/=BigInt(r);return v};
+  const z=pop(2),view=emptyView();
+  for(let w=2;w>=0;w--){const p=view.p[w];const act=pop(7);p.act=act===6?null:act;const m=pop(64);p.lim=LIM.map((_,i)=>i).filter(i=>m&(1<<i));
+    for(let i=5;i>=0;i--){const v=pop(8);p.a[i]=v===7?null:v}}
+  const days=Number(n),dt=new Date(EPOCH+days*864e5),d=`${dt.getUTCFullYear()}-${String(dt.getUTCMonth()+1).padStart(2,'0')}-${String(dt.getUTCDate()).padStart(2,'0')}`;
+  let u=all.slice(12);if(z)u=await pipe(u,DecompressionStream);
+  const t=new TextDecoder().decode(u).split(US);
+  const work=[0,1,2].map(k=>({n:t[1+k*2]||'',l:unpackLink(t[2+k*2]||'')}));
+  for(const x of t.slice(8)){const m=x.match(/^(\d+):([\s\S]*)$/);if(m){const k=+m[1];if(view.p[Math.floor(k/6)])view.p[Math.floor(k/6)].nc[k%6]=m[2]}}
+  return {name:t[0]||'',d,view,work,fb:t[7]||''};
+}
+async function decodeV2(code){
+  const m=code.match(/^DLR2\.()(\d{6})\.([0-9a-fx]{27})\.([zp])([A-Za-z0-9_-]+)$/);if(!m)throw new Error('bad');
   const view=emptyView();
   for(let w=0;w<3;w++){const c=m[3].slice(w*9,w*9+9);view.p[w].a=[...c.slice(0,6)].map(x=>x==='x'?null:+x);
     const mask=parseInt(c.slice(6,8),16);view.p[w].lim=LIM.map((_,i)=>i).filter(i=>mask&(1<<i));view.p[w].act=c[8]==='x'?null:+c[8]}
@@ -262,7 +354,7 @@ function card(){
   let b='';
   if(st.t==='intro')b=`<div class="meta"><span>Before you start</span><span>About 30 minutes</span></div>
     <h2 class="qt">You will answer the same 8 questions about 3 pieces of work from the last 6 months.</h2>
-    <ul class="how"><li>Describe what really happened, not what should have happened.</li><li>If more than one answer fits, choose the one that is true for most of the work.</li><li>There are no right or wrong answers. Your manager answers the same questions, and you talk about both in a 1:1.</li></ul>
+    <ul class="how"><li>Describe what really happened.</li><li>If more than one answer fits, choose the one that is true for most of the work.</li><li>There are no right or wrong answers. Your manager answers the same questions, and you talk about both in a 1:1.</li></ul>
     <div class="f"><label for="nm">Your name</label><input id="nm" autocomplete="name" value="${esc(D.name)}"></div>`;
   else if(st.t==='work')b=`<div class="meta"><span>Your 3 pieces of work</span><span>Agreed with your manager</span></div>
     <h2 class="qt">Name your 3 pieces of work.</h2><p class="sub">A piece of work is a project, feature, page, campaign or brief that was released or approved. If you are not sure what counts, ask your manager.</p>`+
@@ -291,15 +383,23 @@ function summary(){
     return `<div class="pl"><div class="t"><h3>${i+1}. ${esc(p.n)}</h3><span class="lv">${s?LV[s-1]:'To agree with your manager'}</span></div><p class="note">${esc(p.short)}</p>${lad}${body}</div>`}).join('');
   const lims=D.view.p.map((x,w)=>{const L=x.lim.map(k=>LIM[k]).join(', ')||'Not answered';const notes=x.a.map((v,i)=>v===6&&(x.nc||[])[i]&&x.nc[i].trim()?`${PIL[i].n}: ${x.nc[i].trim()}`:'').filter(Boolean);
     return `<li><strong>${esc(D.work[w].n||PIECE[w])}:</strong> ${esc(L)}${x.act!=null&&x.act<5?'. '+esc(O7B[x.act]):''}${notes.length?`<br><span class="note">Your notes: ${esc(notes.join('; '))}</span>`:''}</li>`}).join('');
-  return `<div class="sum" id="sumbody"><h2>Your result</h2><p class="lead">This shows where your answers place you in each of the six areas. It is your own view, not a final rating. In a 1:1, you show your manager the work and you agree your levels together.</p><p class="note">Levels go from L1 Awareness to L5 Expert. Your level in each area is the one your answers show in at least 2 of your 3 pieces of work.</p>${rows}
+  return `<div class="sum" id="sumbody"><h2>Your result</h2><p class="lead">This is where your answers place you in each of the six pillars. In a 1:1, you show your manager the work and agree your levels together.</p><p class="note">Levels go from L1 Awareness to L5 Expert. In each pillar, the middle of your three answers sets your level.</p>${rows}
     <div class="pl"><h3>What limited your work</h3><ul>${lims}</ul></div>
     <div class="pl"><h3>Words used here</h3><dl class="gl">${GLOSS.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl></div>
-    <div class="pl"><h3>Send to your manager</h3><p class="note">This short code holds your answers. It does not include your name. Paste it into a Teams message to your manager.</p><p class="codebox" id="codeshow">Preparing code…</p>
+    <div class="pl"><h3>Send to your manager</h3><p class="note">This code holds your answers, your work and your notes. Paste it into a Teams message to your manager.</p><p class="codebox" id="codeshow">Preparing code…</p>
     <div class="ctl"><button class="btn solid" id="copycode" type="button">Copy code for my manager</button><button class="btn" id="copysum" type="button">Copy my summary</button></div><div id="cpmsg"></div><textarea id="cpbox" readonly aria-label="Text to copy"></textarea></div></div>`;
+}
+function rail(){
+  const S=steps(),G=[['intro','Before you start'],['work','Your 3 pieces of work'],[0],[1],[2],['fb','Partner feedback'],['done','Your result']];
+  return G.map((g,k)=>{const idx=S.map((st,i)=>(typeof g[0]==='number'?st.w===g[0]&&['q','lim','act'].includes(st.t):st.t===g[0])?i:-1).filter(i=>i>=0);
+    const now=idx.includes(step),done=!now&&idx.length&&Math.max(...idx)<step;
+    let label=g[1],extra='';
+    if(typeof g[0]==='number'){const w=g[0],p=D.view.p[w],n=p.a.filter(v=>v!=null).length+(p.lim.length?1:0)+(p.act!=null?1:0);label=`Piece ${w+1}${D.work[w].n.trim()?': '+esc(D.work[w].n.trim()):''}`;extra=`<small>${Math.min(n,8)} of 8</small>`}
+    return `<li class="${now?'now':done?'done':''}"${now?' aria-current="step"':''}><i>${done?'✓':k+1}</i><span>${label}</span>${extra}</li>`}).join('');
 }
 function render(){
   const S=steps();step=Math.min(step,S.length-1);
-  $('card').innerHTML=card();
+  $('card').innerHTML=card();$('rail').innerHTML=rail();$('card').classList.toggle('end',S[step].t==='done');
   const st=S[step],sm=$('sum');
   if(st.t==='done'){if(!D.d)D.d=today();sm.innerHTML=summary();sm.hidden=false;CODE='';encode(D).then(c=>{CODE=c;const e=$('codeshow');if(e)e.textContent=c})}
   else{sm.hidden=true;sm.innerHTML=''}
