@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designer Level Assessment · Tandem Design</title>
+<meta name="description" content="Tandem's internal tool to check, validate and plan your design progression.">
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600&display=swap" rel="stylesheet">
+<style>
+/* Cube Richmond 4.0.0 tokens (Alias/Color, Alias/Scale, Alias/State). Dark is default. */
+:root{
+  color-scheme:dark;
+  --surface-canvas:light-dark(#f8f7f5,#081210);
+  --surface-primary:light-dark(#ffffff,#0f1917);
+  --surface-secondary:light-dark(#f3f3f3,#1c2523);
+  --surface-emphasised:light-dark(#c2f9b2,#00442f);
+  --content-primary:light-dark(#081210,#f8f7f5);
+  --content-secondary:light-dark(#2d3634,#ced0cf);
+  --content-tertiary:light-dark(#666b6a,#878c8b);
+  --content-active:light-dark(#006142,#7bf15f);
+  --content-on-emphasised:light-dark(#1c2523,#f8f7f5);
+  --outline-primary:light-dark(#e6e7e7,#1c2523);
+  --outline-secondary:light-dark(#ced0cf,#2d3634);
+  --action-bg-primary:light-dark(#006142,#7bf15f);
+  --action-content-on-primary:light-dark(#ffffff,#081210);
+  --action-bg-secondary:light-dark(#d3fff6,#123609);
+  --action-content-on-secondary:light-dark(#00442f,#a0f48c);
+  --action-outline-secondary:light-dark(#006142,#a0f48c);
+  --promo-bg-primary:light-dark(#d3fff6,#002318);
+  --promo-outline:light-dark(#bcf3e6,#002e1f);
+  --chart-empty:light-dark(#e6e7e7,#2d3634);
+  --state-layer:light-dark(#081210,#ffffff);
+  --logo:light-dark(#006142,#ffffff);
+  --shadow:light-dark(rgb(8 18 16 / .14),rgb(0 0 0 / .55));
+  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:24px;--radius-2xl:32px;--radius-full:999px;
+  --gutter:5vw;
+  --display:"Clash Display","Plus Jakarta Sans",system-ui,sans-serif;
+  --body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:light){:root{color-scheme:light}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--surface-canvas);color:var(--content-primary);font:400 16px/24px var(--body);letter-spacing:-.1px;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--content-active);outline-offset:3px;border-radius:var(--radius-sm)}
+.wrap{width:100%;max-width:calc(1440px + 2 * var(--gutter));margin:0 auto;padding:0 var(--gutter)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;z-index:10;background:var(--surface-primary);padding:12px 16px}
+
+/* Type (Richmond text styles, scaled for web) */
+h1,h2,h3,h4{margin:0;font-weight:600;text-wrap:balance}
+p{text-wrap:pretty}
+.display-l{font-family:var(--display);font-size:clamp(44px,5.6vw,88px);line-height:.98;letter-spacing:-.5px}
+.display-m{font-family:var(--display);font-size:clamp(32px,4vw,56px);line-height:1.04;letter-spacing:-.3px}
+.heading-l{font-family:var(--display);font-size:clamp(22px,2vw,28px);line-height:1.15;letter-spacing:-.2px}
+.heading-m{font-size:20px;line-height:24px;letter-spacing:-.2px}
+.heading-s{font-size:16px;line-height:20px;font-weight:700;letter-spacing:-.1px}
+.body-m{font-size:14px;line-height:20px;letter-spacing:0}
+.caption{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.1px}
+.label{font-size:14px;line-height:16px;font-weight:600;letter-spacing:.2px}
+.muted{color:var(--content-secondary)}
+.eyebrow{color:var(--content-active);margin:0 0 16px}
+
+/* Buttons (Button-large / Button-medium, state layer 4% hover, 10% pressed) */
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:16px 28px;border-radius:var(--radius-md);font:600 16px/18px var(--body);letter-spacing:.2px;text-decoration:none;border:1px solid transparent;overflow:hidden;cursor:pointer;white-space:nowrap}
+.btn::before{content:"";position:absolute;inset:0;background:var(--state-layer);opacity:0;z-index:-1;transition:opacity .15s}
+.btn:hover::before{opacity:.04}.btn:active::before{opacity:.10}
+.btn-primary{background:var(--action-bg-primary);color:var(--action-content-on-primary)}
+.btn-secondary{background:var(--action-bg-secondary);color:var(--action-content-on-secondary);border-color:var(--action-outline-secondary)}
+.btn-m{min-height:40px;padding:10px 16px;font-size:14px;line-height:16px}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface-primary) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--outline-primary)}
+.top .wrap{display:flex;align-items:center;gap:24px;height:72px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--logo);text-decoration:none;margin-right:auto}
+.brand svg{height:28px;width:auto;display:block}
+.brand span{color:var(--content-secondary);font-size:14px;font-weight:500;padding-left:12px;border-left:1px solid var(--outline-secondary)}
+nav.links{display:flex;gap:4px}
+nav.links a{color:var(--content-secondary);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:var(--radius-sm)}
+nav.links a:hover{color:var(--content-primary);background:var(--surface-secondary)}
+@media (max-width:860px){nav.links{display:none}}
+@media (max-width:420px){.brand span{display:none}}
+
+/* Hero */
+.hero{background:var(--surface-primary);overflow:hidden;border-bottom:1px solid var(--outline-primary)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,64px);align-items:center;min-height:min(78vh,760px);padding-top:clamp(56px,7vw,96px);padding-bottom:clamp(56px,7vw,96px)}
+.hero h1{margin-bottom:24px;max-width:12ch}
+.hero .lead{font-size:clamp(18px,1.6vw,22px);line-height:1.45;color:var(--content-secondary);max-width:30ch;margin:0 0 40px}
+@media (max-width:960px){.hero .wrap{grid-template-columns:1fr;min-height:0}}
+@media (max-width:480px){.hero .btn-primary{width:100%}}
+
+/* 3D stage */
+.stage{position:relative;height:clamp(420px,42vw,600px);perspective:1400px;perspective-origin:30% 40%}
+.plane{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(14deg) rotateY(-24deg) rotateZ(4deg)}
+.sheet{position:absolute;background:var(--surface-canvas);border:1px solid var(--outline-secondary);border-radius:56px 16px 56px 16px;padding:clamp(20px,2.2vw,32px);box-shadow:0 40px 80px -24px var(--shadow),0 8px 24px -8px var(--shadow)}
+.sheet.front{left:4%;top:14%;width:min(460px,76%);transform:translateZ(60px)}
+.sheet.back{left:40%;top:-4%;width:min(400px,58%);transform:translateZ(-160px);filter:blur(4px);opacity:.8;border-radius:16px 56px 16px 56px}
+.sheet .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.sheet .kicker{display:flex;align-items:center;gap:10px}
+.sheet .dot{width:10px;height:10px;border-radius:50%;background:var(--action-bg-primary)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:var(--radius-full);background:var(--surface-secondary);color:var(--content-secondary);font:600 12px/14px var(--body);letter-spacing:.2px;white-space:nowrap}
+.tag.active{background:var(--surface-emphasised);color:var(--content-on-emphasised)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:11px 0;border-top:1px solid var(--outline-primary)}
+.row:first-child{border-top:0}
+.row b{font-size:14px;line-height:20px;font-weight:600}
+.row .lv{font:600 14px/20px var(--body);color:var(--content-active)}
+.seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.seg i{height:8px;border-radius:var(--radius-full);background:var(--chart-empty)}
+.seg i.on{background:var(--action-bg-primary)}
+.sheet .next{margin-top:16px;padding:14px 16px;border-radius:var(--radius-md);background:var(--promo-bg-primary);border:1px solid var(--promo-outline);font-size:14px;line-height:20px;color:var(--content-secondary)}
+.sheet .next b{color:var(--content-primary)}
+.ghost-line{height:10px;border-radius:var(--radius-full);background:var(--chart-empty);margin:10px 0}
+.ghost-line.s{width:55%}.ghost-line.m{width:80%}
+.big-l{font:600 72px/1 var(--display);color:var(--content-active);margin:8px 0 4px}
+@media (max-width:960px){.stage{height:460px;max-width:620px;width:100%;margin:0 auto}}
+@media (max-width:520px){.stage{height:540px}.sheet.front{top:8%!important}.plane{transform:rotateX(10deg) rotateY(-14deg) rotateZ(3deg)}.sheet.front{left:2%;width:88%}.sheet.back{width:70%}}
+
+/* Sections */
+section.block{padding:clamp(72px,9vw,136px) 0}
+section.block+section.block{border-top:1px solid var(--outline-primary)}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 64px;align-items:end;margin-bottom:clamp(40px,5vw,64px)}
+.sec-head h2{max-width:16ch}
+.sec-head p{margin:0;color:var(--content-secondary);max-width:46ch;font-size:18px;line-height:28px}
+@media (max-width:900px){.sec-head{grid-template-columns:1fr}}
+
+/* How it works: stacked rows, body expands on hover or focus */
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--outline-secondary)}
+.steps li{border-bottom:1px solid var(--outline-secondary)}
+.steps .st{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1fr);gap:8px 48px;align-items:start;padding:32px 0;outline-offset:-2px;cursor:default}
+.steps .n{font:600 clamp(32px,3vw,44px)/1 var(--display);color:var(--content-tertiary);transition:color .2s}
+.steps h3{font-family:var(--display);font-size:clamp(24px,2.6vw,40px);line-height:1.1;letter-spacing:-.3px;font-weight:600}
+.steps .body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .3s ease,opacity .25s ease}
+.steps .body>p{overflow:hidden;margin:0;color:var(--content-secondary);font-size:18px;line-height:28px;max-width:44ch}
+.steps .st:hover .n,.steps .st:focus-within .n,.steps .st:focus .n{color:var(--content-active)}
+.steps .st:hover .body,.steps .st:focus .body{grid-template-rows:1fr;opacity:1}
+@media (hover:none){.steps .body{grid-template-rows:1fr;opacity:1}.steps .n{color:var(--content-active)}}
+@media (max-width:860px){.steps .st{grid-template-columns:56px minmax(0,1fr);padding:24px 0}.steps .body{grid-column:2}}
+
+/* Bento */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(240px,auto);gap:16px}
+.tile{position:relative;overflow:hidden;border-radius:var(--radius-2xl);background:var(--surface-primary);padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;gap:20px}
+.tile.t1{grid-column:span 7;grid-row:span 2}
+.tile.t2{grid-column:span 5}
+.tile.t3{grid-column:span 5;background:var(--surface-emphasised);color:var(--content-on-emphasised)}
+.tile ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.tile li{position:relative;padding-left:28px;font-size:16px;line-height:24px;color:var(--content-secondary)}
+.tile.t3 li{color:var(--content-on-emphasised)}
+.tile li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:var(--radius-full);background:var(--action-bg-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23081210' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+@media (prefers-color-scheme:light){.tile li::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+.tile .viz{margin-top:auto}
+.viz-levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;height:180px}
+.viz-levels div{border-radius:var(--radius-md) var(--radius-md) 4px 4px;background:var(--chart-empty);display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font:600 14px/1 var(--display);color:var(--content-tertiary)}
+.viz-levels div.on{background:var(--action-bg-primary);color:var(--action-content-on-primary)}
+.viz-pair{display:flex;flex-wrap:wrap;gap:8px}
+.viz-pair .tag{height:32px;padding:0 14px;font-size:13px}
+.viz-roles{display:flex;flex-wrap:wrap;gap:8px}
+.viz-roles span{height:32px;display:inline-flex;align-items:center;padding:0 14px;border-radius:var(--radius-full);background:color-mix(in srgb,var(--content-on-emphasised) 10%,transparent);font:600 13px/1 var(--body)}
+@media (max-width:960px){.tile.t1,.tile.t2,.tile.t3{grid-column:span 12;grid-row:auto}.viz-levels{height:140px}}
+
+/* Pillars table */
+.ptable{width:100%;border-collapse:collapse}
+.ptable th{text-align:left;font:600 12px/16px var(--body);letter-spacing:.4px;text-transform:uppercase;color:var(--content-tertiary);padding:0 24px 16px 0;border-bottom:1px solid var(--outline-secondary)}
+.ptable td{padding:28px 24px 28px 0;border-bottom:1px solid var(--outline-secondary);vertical-align:top}
+.ptable td:last-child,.ptable th:last-child{padding-right:0}
+.ptable .no{font:600 20px/28px var(--display);color:var(--content-tertiary);width:72px}
+.ptable .name{width:34%}
+.ptable .name b{display:block;font-family:var(--display);font-size:clamp(20px,1.8vw,26px);line-height:1.15;font-weight:600;letter-spacing:-.2px}
+.ptable .name span{display:block;margin-top:6px;color:var(--content-active);font-size:14px;line-height:20px;font-weight:600}
+.ptable .when{width:18%}
+.ptable .what{color:var(--content-secondary);font-size:16px;line-height:24px}
+.ptable tr:hover td{background:color-mix(in srgb,var(--surface-primary) 60%,transparent)}
+@media (max-width:760px){
+  .ptable thead{display:none}
+  .ptable,.ptable tbody,.ptable tr,.ptable td{display:block;width:100%}
+  .ptable tr{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px 0;padding:24px 0;border-bottom:1px solid var(--outline-secondary)}
+  .ptable td{border:0;padding:0}
+  .ptable .no{grid-row:span 3;width:auto}
+  .ptable .name,.ptable .when{width:auto}
+}
+
+/* Levels */
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.rung{display:flex;flex-direction:column;gap:10px;background:var(--surface-primary);border-radius:var(--radius-xl);padding:24px}
+.rung .l{font:600 32px/1 var(--display);color:var(--content-active)}
+.rung p{margin:0;font-size:14px;line-height:20px;color:var(--content-secondary)}
+@media (max-width:1080px){.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}.rung:last-child{grid-column:1/-1}}
+@media (max-width:640px){.ladder{grid-template-columns:1fr}}
+.explorer{margin-top:16px;background:var(--surface-primary);border-radius:var(--radius-2xl);padding:clamp(24px,3vw,40px)}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px;background:var(--surface-secondary);border-radius:var(--radius-md);margin:20px 0 24px}
+@media (max-width:1200px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs button{position:relative;isolation:isolate;min-height:44px;padding:8px 12px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--content-secondary);font:600 14px/16px var(--body);letter-spacing:.2px;cursor:pointer;overflow:hidden}
+.tabs button::before{content:"";position:absolute;inset:0;background:var(--state-layer);opacity:0;z-index:-1}
+.tabs button:hover::before{opacity:.04}
+.tabs button[aria-selected="true"]{background:var(--surface-canvas);color:var(--content-primary);box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.lvlist{list-style:none;margin:0;padding:0}
+.lvlist li{display:grid;grid-template-columns:180px minmax(0,1fr);gap:8px 32px;padding:20px 0;border-top:1px solid var(--outline-primary)}
+.lvlist li:first-child{border-top:0}
+.lvlist .k{display:flex;align-items:center;gap:10px}
+.lvlist .k b{font:600 20px/1 var(--display);color:var(--content-active);min-width:28px}
+.lvlist p{margin:0;color:var(--content-secondary);max-width:80ch}
+@media (max-width:640px){.lvlist li{grid-template-columns:1fr}}
+
+/* How your level is worked out */
+.flow{display:grid;grid-template-columns:minmax(0,1.5fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch;background:var(--surface-primary);border-radius:var(--radius-2xl);padding:clamp(20px,3vw,40px)}
+.stage-col{display:flex;flex-direction:column;gap:12px}
+.stage-col>.cap{display:flex;align-items:center;gap:8px;color:var(--content-tertiary)}
+.stage-col>.cap b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-secondary);color:var(--content-secondary);font:600 12px/1 var(--body)}
+.pieces{display:grid;gap:8px;flex:1}
+.piece{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 16px;border-radius:var(--radius-lg);background:var(--surface-canvas);border:1px solid var(--outline-primary)}
+.piece .t{font:600 14px/20px var(--body)}
+.piece .lv{font:600 16px/1 var(--display);color:var(--content-tertiary)}
+.piece.mid{border-color:var(--action-outline-secondary);background:var(--action-bg-secondary)}
+.piece.mid .lv{color:var(--content-active)}
+.piece .seg{grid-column:1/-1}
+.piece .tag{margin-left:8px;height:20px;font-size:11px}
+.out{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;padding:24px;border-radius:var(--radius-xl);background:var(--surface-canvas);border:1px solid var(--outline-primary)}
+.out .big{font:600 clamp(56px,6vw,88px)/.9 var(--display);color:var(--content-active)}
+.out.agreed{background:var(--surface-emphasised);border-color:transparent;color:var(--content-on-emphasised)}
+.out.agreed .big{color:var(--content-on-emphasised)}
+.out p{margin:0;font-size:14px;line-height:20px;color:inherit;opacity:.85}
+.who2{display:flex;gap:6px;margin-top:4px}
+.who2 span{height:28px;padding:0 12px;display:inline-flex;align-items:center;border-radius:var(--radius-full);background:color-mix(in srgb,var(--content-on-emphasised) 12%,transparent);font:600 12px/1 var(--body)}
+.arrow{display:grid;place-items:center;color:var(--content-tertiary)}
+.arrow svg{width:28px;height:28px}
+@media (max-width:1000px){.flow{grid-template-columns:1fr}.arrow svg{transform:rotate(90deg)}.out{align-items:center;text-align:center}.who2{justify-content:center}}
+
+/* Closing band */
+.band{background:var(--surface-emphasised);color:var(--content-on-emphasised);border-radius:var(--radius-2xl);padding:clamp(40px,6vw,96px) clamp(24px,5vw,64px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px}
+.band p{margin:0;opacity:.85;font-size:18px;line-height:28px;max-width:40ch}
+
+footer{padding:40px 0 56px;color:var(--content-tertiary)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="Tandem design team, home">
+      <svg viewBox="0 0 183 40" role="img" aria-label="Tandem"><g fill="currentColor"><path d="M123.414 9.75049C116.648 9.75049 110.38 15.2242 110.38 23.4892C110.38 32.3449 116.815 37.4962 124.075 37.4962C130.51 37.4962 134.746 33.7937 136.176 29.2331L130.787 27.5691C129.905 30.1462 127.925 32.1297 124.077 32.1297C120.229 32.1297 116.927 29.2852 116.763 25.3125H136.342C136.398 25.2053 136.509 24.3473 136.509 23.3289C136.505 15.0639 131.664 9.75049 123.415 9.75049M116.923 20.7528C117.144 17.9615 119.453 14.9568 123.469 14.9568C127.868 14.9568 129.957 17.6932 130.068 20.7528H116.924H116.923Z"/><path d="M180.076 32.8844V19.8104C180.076 12.8338 175.456 9.80359 170.616 9.80359C167.149 9.80359 164.015 10.9935 161.925 14.4552C160.494 11.3718 157.415 9.80359 153.896 9.80359C150.871 9.80359 147.514 11.2106 145.976 13.9129V10.5593H139.872V36.9017H146.196V21.2705C146.196 17.9169 148.34 15.4289 151.752 15.4289C155.383 15.4289 156.92 17.8088 156.92 20.8372V36.9026H163.191V21.2705C163.191 18.0259 165.391 15.4289 168.744 15.4289C172.321 15.4289 173.915 17.7538 173.915 20.8372V33.4941H173.921C173.921 34.5759 174.084 36.3072 174.195 36.9026H180.3C180.25 36.5196 180.117 34.903 180.077 32.8853L180.076 32.8844Z"/><path d="M76.7991 32.142V19.926L76.7804 19.9004C76.5928 14.4258 73.4979 10.1041 67.2254 10.1041C64.2896 10.1041 61.134 11.333 59.3938 14.3291V10.5602H53.2483V36.9017H59.5581V21.8697C59.5581 18.445 61.4616 15.7172 65.0512 15.7172C69.0212 15.7172 70.4907 18.2838 70.4907 21.4942V33.53C70.4907 34.6005 70.6531 36.311 70.7628 36.8998H77.0702C77.0166 36.475 76.7982 34.4972 76.7982 32.142"/><path d="M100.852 2.50092V11.879C98.7551 10.5204 96.2155 9.75048 93.4029 9.75048C85.688 9.75048 79.9946 15.5987 79.9946 23.5972C79.9946 31.5958 85.688 37.4971 93.4029 37.4971C96.3 37.4971 98.9086 36.6827 101.043 35.2443C101.098 35.9412 101.171 36.5888 101.227 36.9074H107.134C107.082 36.4788 106.869 34.4924 106.869 32.1315V2.50092M93.401 31.9135C89.6238 31.9135 86.164 29.0169 86.164 23.5954C86.164 18.1738 89.6238 15.3853 93.401 15.3853C97.1782 15.3853 100.638 18.1757 100.638 23.5954C100.638 29.015 97.2333 31.9135 93.401 31.9135Z"/><path d="M49.3686 10.5602H43.3131L43.3017 12.9429C42.1608 11.4856 39.1416 9.81781 35.5851 9.81781C27.8608 9.81781 22.0271 15.5437 22.0271 23.6523C22.0271 31.7608 27.8608 37.4867 35.5851 37.4867C39.2041 37.4867 42.1731 35.8104 43.3093 34.3502L43.4155 33.97C43.4458 35.0282 43.5813 36.4257 43.678 36.9472H49.6244C49.5712 36.5187 49.357 34.5351 49.357 32.1761L49.3686 10.5593V10.5602ZM35.8021 31.7589C31.3188 31.7589 27.8617 28.083 27.8617 23.6551C27.8617 19.2273 31.3188 15.5484 35.8021 15.5484C40.2854 15.5484 43.5263 19.2244 43.5263 23.6551C43.5263 28.0858 40.1774 31.7589 35.8021 31.7589Z"/><path d="M20.1072 30.0988C19.1208 30.7975 17.5116 31.4783 15.8864 31.137C14.3304 30.8099 13.577 29.6474 13.577 28.4338V16.3468L13.5817 16.3401V2.5H7.44195V6.44809C7.44195 8.77298 6.663 10.5574 3.85324 10.5574H2.5V16.1287H7.36617L7.37088 16.1334V29.0804C7.37088 33.2618 9.93615 36.4002 14.0622 37.2696C14.7948 37.4242 15.5538 37.5 16.3166 37.5C17.8357 37.5 19.3804 37.1976 20.8208 36.6031C21.3629 36.3812 21.8698 36.1167 22.3494 35.8256L20.1092 30.0968L20.1072 30.0988Z"/></g><path fill="#4FEE25" d="M21.4426 10.5602H15.8486V16.1316H21.4426V10.5602Z"/></svg>
+      <span>Design team</span>
+    </a>
+    <nav class="links" aria-label="On this page">
+      <a href="#how">How it works</a>
+      <a href="#pillars">Pillars</a>
+      <a href="#levels">Levels</a>
+    </nav>
+    <a class="btn btn-secondary btn-m" href="https://peteroplo.github.io/designerlevel/reviewer/">For manager</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1 class="display-l">Designer level assessment</h1>
+        <p class="lead">Tandem’s internal tool to check, validate and plan your design progression.</p>
+        <a class="btn btn-primary" href="https://peteroplo.github.io/designerlevel/designer/">Start assessment</a>
+      </div>
+
+      <div class="stage" aria-hidden="true">
+        <div class="plane">
+          <div class="sheet back">
+            <div class="head"><span class="heading-s">Craft and quality</span><span class="tag">Next level</span></div>
+            <div class="big-l">L4</div>
+            <div class="ghost-line m"></div><div class="ghost-line"></div><div class="ghost-line s"></div>
+            <div class="ghost-line m"></div><div class="ghost-line s"></div>
+          </div>
+          <div class="sheet front">
+            <div class="head">
+              <span class="kicker"><span class="dot"></span><span class="heading-s">Your result</span></span>
+              <span class="tag">Example</span>
+            </div>
+            <div id="example"></div>
+            <div class="next"><b>To reach L4 in Craft and quality:</b> set the quality bar for your area.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow label">How it works</p>
+          <h2 class="display-m" id="how-h">From your work to&nbsp;your&nbsp;level</h2>
+        </div>
+        <p>It starts with your work and runs it through our operating model, so you can see where your skills sit today.</p>
+      </div>
+      <ol class="steps">
+        <li><div class="st" tabindex="0"><span class="n">01</span><h3>Choose three pieces of work</h3><div class="body"><p>One you’re proud of, one that was hard, and your most recent.</p></div></div></li>
+        <li><div class="st" tabindex="0"><span class="n">02</span><h3>Answer 8 questions per piece</h3><div class="body"><p>24 questions in total. Talk only about what you did.</p></div></div></li>
+        <li><div class="st" tabindex="0"><span class="n">03</span><h3>See your result</h3><div class="body"><p>Your level for each pillar, what it means, and what the next level looks like.</p></div></div></li>
+        <li><div class="st" tabindex="0"><span class="n">04</span><h3>Agree your level</h3><div class="body"><p>You and your manager agree your level together in a 1:1 meeting.</p></div></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="benefits" aria-labelledby="ben-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow label">Why it helps</p>
+          <h2 class="display-m" id="ben-h">Clearer growth for everyone</h2>
+        </div>
+        <p>One shared way to talk about progression, for designers, managers and the whole team.</p>
+      </div>
+      <div class="bento">
+        <article class="tile t1">
+          <h3 class="heading-l">For designers</h3>
+          <ul>
+            <li>See your level for yourself, before the review</li>
+            <li>Know what the next level looks like, pillar by pillar</li>
+            <li>Bring your own evidence to the conversation</li>
+          </ul>
+          <div class="viz viz-levels" aria-hidden="true">
+            <div class="on" style="height:28%">L1</div><div class="on" style="height:46%">L2</div><div class="on" style="height:64%">L3</div><div style="height:82%">L4</div><div style="height:100%">L5</div>
+          </div>
+        </article>
+        <article class="tile t2">
+          <h3 class="heading-l">For managers</h3>
+          <ul>
+            <li>Run the same fair review for every designer</li>
+            <li>See quickly where your view and theirs differ</li>
+            <li>Leave each review with a clear development plan</li>
+          </ul>
+          <div class="viz viz-pair" aria-hidden="true"><span class="tag">Designer · L3</span><span class="tag">Manager · L3</span><span class="tag active">Agreed · L3</span></div>
+        </article>
+        <article class="tile t3">
+          <h3 class="heading-l">For the team</h3>
+          <ul>
+            <li>One shared language for growth across app, web and brand</li>
+            <li>Fairer conversations that recognise limits on time, scope and budget</li>
+            <li>Clear steps from one level to the next</li>
+          </ul>
+          <div class="viz viz-roles" aria-hidden="true"><span>App</span><span>Web</span><span>Brand</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="pillars" aria-labelledby="pil-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow label">The six pillars</p>
+          <h2 class="display-m" id="pil-h">Six pillars of good design work</h2>
+        </div>
+        <p>Every designer is assessed on the same six pillars. Together they cover a piece of work from the first question to what it leaves behind.</p>
+      </div>
+      <table class="ptable">
+        <thead><tr><th scope="col">No.</th><th scope="col">Pillar</th><th scope="col">When</th><th scope="col">What it covers</th></tr></thead>
+        <tbody id="pillar-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" id="levels" aria-labelledby="lev-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow label">The five levels</p>
+          <h2 class="display-m" id="lev-h">From learning the craft to shaping it</h2>
+        </div>
+        <p>Each level grows in scope, independence and influence. You can sit at different levels in different pillars.</p>
+      </div>
+      <div class="ladder" id="ladder"></div>
+      <div class="explorer">
+        <h3 class="heading-l">Levels by pillar</h3>
+        <p class="muted body-m" style="margin:8px 0 0">Choose a pillar to see what each level looks like in practice.</p>
+        <div class="tabs" role="tablist" aria-label="Pillars" id="tabs"></div>
+        <div role="tabpanel" id="panel" tabindex="0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="result" aria-labelledby="res-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow label">Your result</p>
+          <h2 class="display-m" id="res-h">How your level is worked out</h2>
+        </div>
+        <p>Three answers for each pillar. The middle one becomes your suggested level.</p>
+      </div>
+      <figure class="flow" style="margin:0" aria-label="Example for Craft and quality: answers L4, L2 and L3 give a suggested level of L3, agreed as L3 in a 1:1">
+        <div class="stage-col">
+          <span class="cap label"><b>1</b>Your answers · Craft and quality</span>
+          <div class="pieces">
+            <div class="piece"><span class="t">Work you’re proud of</span><span class="lv">L4</span><div class="seg" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></div></div>
+            <div class="piece"><span class="t">Work that was hard</span><span class="lv">L2</span><div class="seg" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div></div>
+            <div class="piece mid"><span class="t">Your most recent work<span class="tag active">Middle</span></span><span class="lv">L3</span><div class="seg" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div></div>
+          </div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="stage-col">
+          <span class="cap label"><b>2</b>Suggested level</span>
+          <div class="out"><span class="big">L3</span><p>The middle of your three answers</p></div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="stage-col">
+          <span class="cap label"><b>3</b>Agreed level</span>
+          <div class="out agreed"><span class="big">L3</span><p>Agreed in your 1:1</p><div class="who2"><span>You</span><span>Your manager</span></div></div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="go-h">
+    <div class="wrap">
+      <div class="band">
+        <h2 class="display-m" id="go-h">Ready to start?</h2>
+        <p>Have three pieces of work in mind before you begin.</p>
+        <a class="btn btn-primary" href="https://peteroplo.github.io/designerlevel/designer/">Start assessment</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap caption">
+    <span>Tandem design team · Designer level assessment</span>
+    <span>Built with the Cube Richmond design system</span>
+  </div>
+</footer>
+
+<script>
+const PIL=[{"n":"Problem and direction","short":"Designing the right thing","when":"Before you work","lv":["You understand the brief you are given and ask questions when something is unclear. You help with research when asked, and you learn how evidence shapes a decision. You check with more senior colleagues before you go deep, so you start on the right track.","You read requests carefully and spot gaps in them. You run research with support, such as a usability test or a survey, and use what customers say to explain your choices. Sometimes you suggest a better problem to solve, and you are starting to recognise patterns in our customers and market.","You turn requests into clear problems, backed by evidence, before you design. You know who the work is for and why it matters to the business. You choose the right research method yourself and take an idea through discovery to a decision. You know when to look at the big picture and when to zoom into the detail.","You decide which problems your area should explore next, and why now. You balance customer needs with business goals, cost and risk, and you explain the trade-offs clearly. When people disagree on direction, you bring evidence that narrows the options. Others come to you to understand the customers in your area.","You shape the direction of design at Tandem. You see opportunities across products and beyond your own area, and you link design work to company strategy. You set how the team does research and discovery, and leadership looks to you when deciding what to build."]},{"n":"Craft and quality","short":"Designing the thing right","when":"While you work","lv":["You use the design system or brand guidelines with close review. You know the basics of accessibility, such as contrast and text size, and you check them with Stark. Your work needs changes before it is ready, and you learn from each review.","You deliver complete work, with states, edge cases, formats and copy, but need review on new or complex work. You design to WCAG 2.2 AA with support and think about screen readers, font scaling and plain language. Your work is consistent with the system.","You deliver high-quality work on your own, with little rework. Accessibility is part of how you design from the start. You use the design system or brand standards first, know when breaking them is right, and write down why. Your handoff lets others build or use the work without guessing.","You set the quality bar for your area. You add components, guidelines or templates that others use, and you run accessibility and Consumer Duty checks for your area with compliance. In crits you link detail to principles, and other people’s work improves because of your feedback.","You own the design language and the quality standard across Tandem. You set how the team meets accessibility and Consumer Duty, and you shape the design system and the brand so quality holds without you in the room."]},{"n":"Outcomes and evidence","short":"Knowing it worked","when":"After you ship","lv":["You know what a success measure is, and you can find data with help, for example in Amplitude or a customer support report. You see your work through to delivery.","You suggest success measures for your work and can read dashboards, funnels and campaign reports. After launch, you ask how your work performed.","You agree success criteria before design starts, plan the tracking with tech or marketing, and check the results after launch. You are honest about what didn’t work and change the next version because of it.","You define how your area measures success. You put a value on design decisions, such as contacts avoided or £ saved, and you can tell the design’s effect apart from other changes. You share results with stakeholders in business terms.","You set how design’s value is measured at Tandem and report it to the exec and the board. Your evidence shapes how much Tandem invests in design."]},{"n":"Collaboration and communication","short":"Being clear and easy to work with","when":"Working together","lv":["You work well with the people in your immediate team and follow the process with guidance. You share your work when you are asked.","You respond to requests, capture requirements and hand off with support. You raise blockers when they appear and keep people updated on your own work.","You involve tech, product, compliance and other partners before problems appear. You present your work with confidence, explain the why, and push back with evidence. Partners find you clear and easy to work with.","You lead decisions with other teams in your area and negotiate trade-offs. You present to senior stakeholders and bring different views to one agreement. People seek you out to help a project move.","You shape how design works with the rest of Tandem. You represent design to the exec and the board, and you build the relationships that make design part of how the company decides."]},{"n":"Ownership and independence","short":"Moving work forward without being chased","when":"How you work","lv":["You need clear direction at each step. You complete the tasks you are given and ask for help when you are stuck.","You work through your own tasks with regular check-ins. You flag when a deadline is at risk and respond well to requests.","You run your own work end to end and flag risks early. When time or scope is limited, you find a lighter way and say what was skipped. You pick up work that needs doing without being asked, including your own discovery ideas.","You steer the work around you: you plan, unblock others, and change the scope or timeline when needed. You decide what your area works on next and keep it moving across teams.","You set up how groups of people work, so the team delivers without depending on you. You change how work is planned, so the same problems don’t come back."]},{"n":"Raising the bar","short":"Making design better for everyone","when":"Beyond your own work","lv":["You learn from the team and take part in crits. Your focus is your own work.","You reuse what you learn in your own work and share it when asked. You bring ideas to crits.","You share learnings, patterns and research with the team without being asked. You contribute to the design system, brand guidelines or templates, and your crit feedback is useful.","You make changes others now use: components, guidelines, templates or process. You lead crits and help others grow. Design in your area is better because of you.","You change how the whole team works. You grow designers, shape the practice, and represent Tandem design outside the company."]}];
+const WHAT=[
+  'Understanding the problem, the customer and the evidence before you design.',
+  'Complete, accessible work that follows our standards and is ready to build or use.',
+  'Agreeing how success is measured, checking the results and learning from them.',
+  'Involving the right people early and explaining decisions clearly.',
+  'Planning your own work, keeping commitments and handling limits openly.',
+  'Sharing what you learn, building things others use and helping people grow.'
+];
+const LV=[
+  {n:'Awareness',d:'Learning the craft, with clear direction and close review.'},
+  {n:'Working',d:'Delivering your own work, with regular check-ins.'},
+  {n:'Practitioner',d:'Running your work end to end, backed by evidence.'},
+  {n:'Leader',d:'Shaping your area and setting its quality bar.'},
+  {n:'Expert',d:'Shaping design across Tandem.'}
+];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const EX=[3,3,2,3,4,2];
+document.getElementById('example').innerHTML=PIL.map((p,i)=>
+  `<div class="row"><b>${esc(p.n)}</b><span class="lv">L${EX[i]}</span><div class="seg">${[1,2,3,4,5].map(k=>`<i class="${k<=EX[i]?'on':''}"></i>`).join('')}</div></div>`).join('');
+
+document.getElementById('pillar-rows').innerHTML=PIL.map((p,i)=>`
+  <tr><td class="no">0${i+1}</td>
+  <td class="name"><b>${esc(p.n)}</b><span>${esc(p.short)}</span></td>
+  <td class="when"><span class="tag">${esc(p.when)}</span></td>
+  <td class="what">${esc(WHAT[i])}</td></tr>`).join('');
+
+document.getElementById('ladder').innerHTML=LV.map((l,i)=>`
+  <div class="rung">
+    <div class="seg" aria-hidden="true">${[1,2,3,4,5].map(k=>`<i class="${k<=i+1?'on':''}"></i>`).join('')}</div>
+    <span class="l">L${i+1}</span>
+    <h3 class="heading-s">${l.n}</h3>
+    <p>${l.d}</p>
+  </div>`).join('');
+
+const tabs=document.getElementById('tabs'),panel=document.getElementById('panel');
+tabs.innerHTML=PIL.map((p,i)=>`<button role="tab" id="t${i}" aria-controls="panel" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${esc(p.n)}</button>`).join('');
+function show(i){
+  [...tabs.children].forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});
+  panel.setAttribute('aria-labelledby','t'+i);
+  panel.innerHTML=`<ol class="lvlist">${PIL[i].lv.map((t,k)=>`<li><div class="k"><b>L${k+1}</b><span class="label">${LV[k].n}</span></div><p>${esc(t)}</p></li>`).join('')}</ol>`;
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show([...tabs.children].indexOf(b))});
+tabs.addEventListener('keydown',e=>{
+  const cur=[...tabs.children].findIndex(b=>b.getAttribute('aria-selected')==='true');
+  let n=null;if(e.key==='ArrowRight')n=(cur+1)%PIL.length;if(e.key==='ArrowLeft')n=(cur-1+PIL.length)%PIL.length;
+  if(e.key==='Home')n=0;if(e.key==='End')n=PIL.length-1;
+  if(n!=null){e.preventDefault();show(n);tabs.children[n].focus()}
+});
+show(0);
+</script>
+</body>
+</html>
