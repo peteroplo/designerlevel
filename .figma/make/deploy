@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+sh .figma/make/static-build.sh
+[[ -f dist/index.html ]] || {
+  echo "Expected the static landing page at dist/index.html" >&2
+  exit 1
+}
+figma make deploy --build-dir dist
