@@ -1,0 +1,3 @@
+#!/bin/sh
+# The app is plain HTML and uses no project dependencies.
+exit 0

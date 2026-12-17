@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+sh .figma/make/static-build.sh
+exec figma make deploy-preview --build-dir dist
