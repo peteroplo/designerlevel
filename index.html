@@ -80,7 +80,7 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--s
 .top .wrap{display:flex;align-items:center;gap:24px;height:72px}
 .brand{display:flex;align-items:center;gap:12px;color:var(--logo);text-decoration:none;margin-right:auto}
 .brand svg{height:28px;width:auto;display:block}
-.brand span{color:var(--content-secondary);font-size:14px;font-weight:500;padding-left:12px;border-left:1px solid var(--outline-secondary)}
+.brand span{color:var(--content-tertiary);font-size:14px;font-weight:600;padding-left:12px;border-left:1px solid var(--outline-secondary)}
 nav.links{display:flex;gap:4px}
 nav.links a{color:var(--content-secondary);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:var(--radius-sm)}
 nav.links a:hover{color:var(--content-primary);background:var(--surface-secondary)}
@@ -90,7 +90,7 @@ nav.links a:hover{color:var(--content-primary);background:var(--surface-secondar
 /* Hero */
 .hero{background:var(--surface-primary);overflow:hidden;border-bottom:1px solid var(--outline-primary)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,64px);align-items:center;min-height:min(78vh,760px);padding-top:clamp(56px,7vw,96px);padding-bottom:clamp(56px,7vw,96px)}
-.hero h1{margin-bottom:24px;max-width:12ch;color:light-dark(#2a7128,var(--content-active))}
+.hero h1{margin-bottom:24px;max-width:12ch}
 .hero .lead{font-size:clamp(18px,1.6vw,22px);line-height:1.45;color:var(--content-secondary);max-width:30ch;margin:0 0 40px}
 @media (max-width:960px){.hero .wrap{grid-template-columns:1fr;min-height:0}}
 @media (max-width:480px){.hero .btn-primary{width:100%}}
@@ -100,7 +100,7 @@ nav.links a:hover{color:var(--content-primary);background:var(--surface-secondar
 .plane{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(14deg) rotateY(-24deg) rotateZ(4deg)}
 .sheet{position:absolute;background:var(--surface-canvas);border:1px solid var(--outline-secondary);border-radius:56px 16px 56px 16px;padding:clamp(20px,2.2vw,32px);box-shadow:0 40px 80px -24px var(--shadow),0 8px 24px -8px var(--shadow)}
 .sheet.front{left:4%;top:14%;width:min(460px,76%);transform:translateZ(60px)}
-.sheet.back{left:40%;top:-4%;width:min(400px,58%);transform:translateZ(-160px);filter:blur(4px);opacity:.8;border-radius:16px 56px 16px 56px}
+.sheet.back{left:34.15%;top:-2.47%;width:min(400px,58%);min-height:101.27%;transform:translateZ(-160px);filter:blur(4px);opacity:.8;border-radius:16px 56px 16px 56px}
 .sheet .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .sheet .kicker{display:flex;align-items:center;gap:10px}
 .sheet .dot{width:10px;height:10px;border-radius:50%;background:var(--action-bg-primary)}
@@ -127,6 +127,7 @@ section.block+section.block{border-top:1px solid var(--outline-primary)}
 .sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 64px;align-items:end;margin-bottom:clamp(40px,5vw,64px)}
 .sec-head h2{max-width:16ch}
 .sec-head p{margin:0;color:var(--content-secondary);max-width:46ch;font-size:18px;line-height:28px}
+.sec-head>p{font-weight:500}
 @media (max-width:900px){.sec-head{grid-template-columns:1fr}}
 
 /* How it works: stacked rows, body expands on hover or focus */
