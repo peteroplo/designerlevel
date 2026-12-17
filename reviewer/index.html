@@ -6,10 +6,13 @@
 <title>Designer review finder · Tandem Design</title>
 <meta name="claude:search" content="The manager's side of a designer level review. Paste the code a designer sends, answer the same questions about the same three pieces of work before seeing theirs, then compare both views per pillar, see the role's expected level, record the agreed level, evidence and a development plan, and copy it to Excel. Like a calibration sheet or skills matrix.">
 <meta name="color-scheme" content="dark light">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Plus Jakarta Sans";font-weight:400;font-style:normal;font-display:swap;src:url("../fonts/PlusJakartaSans-Regular.ttf") format("truetype")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:500;font-style:normal;font-display:swap;src:url("../fonts/PlusJakartaSans-Medium.ttf") format("truetype")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:600;font-style:normal;font-display:swap;src:url("../fonts/PlusJakartaSans-SemiBold.ttf") format("truetype")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:700;font-style:normal;font-display:swap;src:url("../fonts/PlusJakartaSans-Bold.ttf") format("truetype")}
+@font-face{font-family:"Clash Display";font-weight:600;font-style:normal;font-display:swap;src:url("../fonts/ClashDisplay-Semibold.woff2") format("woff2")}
+</style>
 <style>
 :root{
   color-scheme:dark;
@@ -86,6 +89,7 @@ td.c,th.c{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums
 tr.sel td{background:var(--surface-secondary)}
 #team td:nth-child(-n+4),#team th{white-space:nowrap}
 #team td:first-child{width:1%}
+
 </style>
 <header class="top">
   <div class="wrap">
@@ -271,7 +275,7 @@ const TOK=['https://www.figma.com/design/','https://www.figma.com/file/','https:
 const packLink=l=>{l=(l||'').trim().replace(/[\u0000-\u001f]/g,'');if(/figma\.com/i.test(l))l=l.replace(/[?&]t=[A-Za-z0-9-]+$/,'');TOK.forEach((t,k)=>{l=l.split(t).join(String.fromCharCode(k+1))});return l};
 const unpackLink=l=>{TOK.forEach((t,k)=>{l=l.split(String.fromCharCode(k+1)).join(t)});return l};
 const clean=t=>(t||'').trim().replace(/[\u0000-\u001f]/g,' ');
-async function encode(D){
+async function packBytes(D){
   const d=(D.d||today()).split('-').map(Number),days=Math.max(0,Math.min(4095,Math.round((Date.UTC(d[0],d[1]-1,d[2])-EPOCH)/864e5)));
   const parts=[clean(D.name)];D.work.forEach(w=>parts.push(clean(w.n),packLink(w.l)));parts.push(clean(D.fb));
   D.view.p.forEach((p,w)=>(p.nc||[]).forEach((t,i)=>{if(p.a[i]===6&&t&&t.trim())parts.push((w*6+i)+':'+clean(t))}));
@@ -284,14 +288,28 @@ async function encode(D){
   push(z,2);
   const head=new Uint8Array(12);for(let k=11;k>=0;k--){head[k]=Number(n&255n);n>>=8n}
   const all=new Uint8Array(12+txt.length);all.set(head);all.set(txt,12);
-  return 'DL3'+b64u.to(all);
+  return all;
 }
-const CODE_RE=/DL3[A-Za-z0-9_-]{16,}|DLR2\.\d{6}\.[0-9a-fx]{27}\.[zp][A-Za-z0-9_-]+/g;
+/* 3-byte FNV-1a check at the end: spots a code that was cut off or changed */
+const fnv3=u=>{let h=0x811c9dc5;for(const x of u){h^=x;h=Math.imul(h,16777619)>>>0}return Uint8Array.of(h>>>16&255,h>>>8&255,h&255)};
+async function encode(D){const b=await packBytes(D),a=new Uint8Array(b.length+3);a.set(b);a.set(fnv3(b),b.length);return 'DL3'+b64u.to(a)}
+function codeOk(c){try{const a=b64u.from(String(c).slice(3));if(a.length<15)return false;const h=fnv3(a.slice(0,-3));return h.every((x,i)=>x===a[a.length-3+i])}catch(e){return false}}
+/* Finds codes in pasted text, rejoining a code that a PDF or email split over several lines */
+function findCodes(text){const t=String(text||'').split(/[\s,;]+/).filter(Boolean),out=[];
+  for(let i=0;i<t.length;i++){const m=t[i].match(/DL3[A-Za-z0-9_-]+/);if(!m)continue;let c=m[0],j=i;
+    while(!codeOk(c)&&j+1<t.length&&j-i<30&&/^[A-Za-z0-9_-]+$/.test(t[j+1])&&!/^DL3/.test(t[j+1])){j++;c+=t[j]}
+    if(!codeOk(c))for(let k=c.length-1;k>=c.length-80&&k>20;k--)if(codeOk(c.slice(0,k))){c=c.slice(0,k);break}
+    if(codeOk(c)){out.push(c);i=j}else out.push(m[0])}
+  return out}
+const CODE_RE=/DL3[A-Za-z0-9_-]{16,}/g;
 async function decode(code){
   code=String(code).trim();
-  if(code.startsWith('DLR2.'))return decodeV2(code);
   if(!/^DL3[A-Za-z0-9_-]{16,}$/.test(code))throw new Error('bad');
-  const all=b64u.from(code.slice(3));if(all.length<12)throw new Error('bad');
+  if(!codeOk(code))throw new Error('incomplete');
+  const a=b64u.from(code.slice(3));return unpackBytes(a.slice(0,-3));
+}
+async function unpackBytes(all){
+  if(all.length<12)throw new Error('bad');
   let n=0n;for(let k=0;k<12;k++)n=(n<<8n)|BigInt(all[k]);
   const pop=r=>{const v=Number(n%BigInt(r));n/=BigInt(r);return v};
   const z=pop(2),view=emptyView();
@@ -304,15 +322,6 @@ async function decode(code){
   for(const x of t.slice(8)){const m=x.match(/^(\d+):([\s\S]*)$/);if(m){const k=+m[1];if(view.p[Math.floor(k/6)])view.p[Math.floor(k/6)].nc[k%6]=m[2]}}
   return {name:t[0]||'',d,view,work,fb:t[7]||''};
 }
-async function decodeV2(code){
-  const m=code.match(/^DLR2\.()(\d{6})\.([0-9a-fx]{27})\.([zp])([A-Za-z0-9_-]+)$/);if(!m)throw new Error('bad');
-  const view=emptyView();
-  for(let w=0;w<3;w++){const c=m[3].slice(w*9,w*9+9);view.p[w].a=[...c.slice(0,6)].map(x=>x==='x'?null:+x);
-    const mask=parseInt(c.slice(6,8),16);view.p[w].lim=LIM.map((_,i)=>i).filter(i=>mask&(1<<i));view.p[w].act=c[8]==='x'?null:+c[8]}
-  let u=b64u.from(m[5]);if(m[4]==='z')u=await pipe(u,DecompressionStream);const t=JSON.parse(new TextDecoder().decode(u));
-  for(const k in (t.c||{})){const [w,i]=k.split('-').map(Number);if(view.p[w])view.p[w].nc[i]=t.c[k]}
-  return {name:t.n||'',d:`20${m[2].slice(0,2)}-${m[2].slice(2,4)}-${m[2].slice(4)}`,view,work:t.w||[],fb:t.f||''};
-}
 function sampleDesigner(){
   const v=emptyView(),A=[[2,2,1,2,2,1],[1,2,2,2,3,2],[2,6,1,2,2,0]];
   A.forEach((a,w)=>{v.p[w].a=a.slice();v.p[w].lim=[[0],[1,4],[0,2]][w];v.p[w].act=[1,2,0][w]});v.p[2].nc[1]='Release date moved forward two weeks, so no accessibility review was possible';
@@ -320,6 +329,16 @@ function sampleDesigner(){
     work:[{n:'ISA transfer journey redesign',l:'DSGN-812'},{n:'Login and sign-up for app 5.0',l:'DSGN-813'},{n:'Maturity reminder screens',l:'DSGN-814'}]};
 }
 function sampleManager(){const v=emptyView(),A=[[1,2,1,2,2,1],[1,2,2,1,2,2],[1,6,5,2,2,0]];A.forEach((a,w)=>{v.p[w].a=a.slice();v.p[w].lim=[[0],[1,4],[0,2]][w];v.p[w].act=[1,2,0][w]});return v}
+
+
+const ukDate=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:String(d||'')};
+const safeName=t=>String(t||'').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
+async function saveFile(name,data,mime){
+  let d=null;if(window.claude&&window.claude.use){try{d=await window.claude.use('downloads')}catch(e){}}
+  if(d){await d.save({filename:name,data});return}
+  const u=URL.createObjectURL(new Blob([data],{type:mime})),l=document.createElement('a');
+  l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
 
 let R=[],sel=-1,EXP=JSON.parse(JSON.stringify(EXP0));
 const $=id=>document.getElementById(id);
@@ -405,9 +424,9 @@ function copy(t,ok){navigator.clipboard.writeText(t).then(()=>{$('cpmsg').textCo
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.id==='add'){const found=$('codes').value.match(CODE_RE)||[];if(!found.length){$('err').textContent='No code found. Codes start with DL3.';return}
+  if(b.id==='add'){const found=findCodes($('codes').value);if(!found.length){$('err').textContent='No code found. Codes start with DL3.';return}
     Promise.allSettled(found.map(decode)).then(out=>{let bad=0;out.forEach(o=>{if(o.status==='fulfilled'){R.push(newReview(o.value));sel=R.length-1}else bad++});
-      $('err').textContent=bad?`${bad} code${bad>1?'s':''} could not be read. Ask the designer to copy it again.`:'';$('codes').value='';render()});return}
+      $('err').textContent=bad?`${bad} code${bad>1?'s are':' is'} incomplete or could not be read. Ask the designer to copy it again from the page or their PDF.`:'';$('codes').value='';render()});return}
   if(b.dataset.open!=null){sel=+b.dataset.open;render();$('rev').scrollIntoView({block:'start'});return}
   if(b.id==='rm'){R.splice(sel,1);sel=R.length?0:-1;render();return}
   if(b.id==='reveal'){R[sel].mDone=true;render();return}
