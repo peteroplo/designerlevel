@@ -415,66 +415,91 @@ class PdfDoc{
     const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}
 }
 
-/* ---------- The designer's report ---------- */
-function buildReport(D,mgr,mail,code){
-  const C={ink:'#081210',sec:'#2d3634',mut:'#666b6a',brand:'#006142',empty:'#e6e7e7',tint:'#e4fbf5',line:'#d9dcdb'};
+/* ---------- Shared report layout ---------- */
+const PC={ink:'#081210',sec:'#2d3634',mut:'#666b6a',brand:'#006142',empty:'#e6e7e7',tint:'#e4fbf5',line:'#d9dcdb',soft:'#eef0ef'};
+function reportDoc(kicker){
   const doc=new PdfDoc(),L=48,R=PDFW-48,W=R-L,BOTTOM=PDFH-60;
   const need=h=>{if(doc.y+h>BOTTOM)doc.newPage()};
-  const para=(t,o={})=>{const size=o.size||10,lh=o.lh||size*1.45,lines=wrapW(t,o.b,size,o.w||W);for(const ln of lines){need(lh);doc.text(o.x||L,doc.y+size,ln,{size,b:o.b,color:o.color||C.sec});doc.y+=lh}};
-  const h2=(t,f=110)=>{need(f);doc.y+=14;doc.text(L,doc.y+14,t,{b:true,size:14,color:C.ink});doc.y+=24};
-  const bar=(x,y,lv,w=110)=>{const g=3,sw=(w-4*g)/5;for(let k=1;k<=5;k++)doc.rect(x+(k-1)*(sw+g),y,sw,5,lv&&k<=lv?C.brand:C.empty,2.5)};
-  const lvls=PIL.map((p,i)=>suggest(D.view.p.map(x=>lvlOf(x.a[i]))));
+  const para=(t,o={})=>{const size=o.size||10,lh=o.lh||size*1.45,x=o.x||L,lines=wrapW(t,o.b,size,o.w||(R-x));for(const ln of lines){need(lh);doc.text(x,doc.y+size,ln,{size,b:o.b,color:o.color||PC.sec});doc.y+=lh}};
+  const h2=(t,f=110)=>{need(f);doc.y+=14;doc.text(L,doc.y+14,t,{b:true,size:14,color:PC.ink});doc.y+=24};
+  const bar=(x,y,lv,w=110)=>{const g=3,sw=(w-4*g)/5;for(let k=1;k<=5;k++)doc.rect(x+(k-1)*(sw+g),y,sw,5,lv&&k<=lv?PC.brand:PC.empty,2.5)};
+  const rule=()=>{need(10);doc.line(L,doc.y,R,PC.soft);doc.y+=4};
+  const box=(title,text)=>{const lines=wrapW(text,false,10,W-24),bh=lines.length*14.5+30;need(bh+8);doc.y+=6;doc.rect(L,doc.y,W,bh,PC.tint,8);
+    doc.text(L+12,doc.y+17,title,{b:true,size:9.5,color:PC.brand});let yy=doc.y+32;lines.forEach(ln=>{doc.text(L+12,yy,ln,{size:10,color:PC.sec});yy+=14.5});doc.y+=bh};
+  const head=(title,meta)=>{doc.logo(L,40,20);doc.text(R,54,kicker,{align:'right',size:9,color:PC.mut});
+    doc.y=92;doc.text(L,doc.y+24,title,{b:true,size:24});doc.y+=40;
+    meta.forEach(([k,v],i)=>{const x=L+i*(W/meta.length);doc.text(x,doc.y+9,k,{size:8.5,color:PC.mut});doc.text(x,doc.y+24,v||'-',{b:true,size:11})});doc.y+=40;doc.line(L,doc.y,R,PC.line);doc.y+=6};
+  const work=(D)=>{h2('The three pieces of work');D.work.forEach((w,k)=>{const lines=wrapW(w.l||'',false,9,W-20);need(34+(w.l?lines.length*12:0));
+    doc.text(L,doc.y+9,PIECE[k],{size:8.5,color:PC.mut});doc.y+=13;doc.text(L,doc.y+11,w.n||'-',{b:true,size:11});doc.y+=16;
+    if(w.l){lines.forEach(ln=>{doc.text(L,doc.y+9,ln,{size:9,color:PC.brand});doc.y+=12});if(/^https?:\/\//i.test(w.l))doc.link(L,doc.y-lines.length*12,W,lines.length*12,w.l)}doc.y+=8})};
+  const finish=(title)=>{const n=doc.pages.length;doc.pages.forEach((pg,i)=>{doc.cur=pg;doc.line(L,PDFH-40,R,PC.soft);
+    doc.text(L,PDFH-26,`Tandem design team  ·  ${kicker}`,{size:8,color:PC.mut});doc.text(R,PDFH-26,`Page ${i+1} of ${n}`,{size:8,color:PC.mut,align:'right'})});return doc.out(title)};
+  return {doc,L,R,W,need,para,h2,bar,rule,box,head,work,finish};
+}
 
-  doc.logo(L,40,20);doc.text(R,54,'Designer level assessment',{align:'right',size:9,color:C.mut});
-  doc.y=92;doc.text(L,doc.y+24,'Your level assessment',{b:true,size:24});doc.y+=40;
-  const meta=[['Name',D.name],['Date',ukDate(D.d)]];if(mgr)meta.push(['Sent to',mgr.m]);
-  meta.forEach(([k,v],i)=>{const x=L+i*(W/3);doc.text(x,doc.y+9,k,{size:8.5,color:C.mut});doc.text(x,doc.y+24,v,{b:true,size:11})});doc.y+=40;
-  doc.line(L,doc.y,R,C.line);doc.y+=6;
-
-  h2('Your three pieces of work');
-  D.work.forEach((w,k)=>{const lines=wrapW(w.l||'',false,9,W-20);need(34+(w.l?lines.length*12:0));
-    doc.text(L,doc.y+9,PIECE[k],{size:8.5,color:C.mut});doc.y+=13;doc.text(L,doc.y+11,w.n||'-',{b:true,size:11});doc.y+=16;
-    if(w.l){lines.forEach(ln=>{doc.text(L,doc.y+9,ln,{size:9,color:C.brand});doc.y+=12});if(/^https?:\/\//i.test(w.l))doc.link(L,doc.y-lines.length*12,W,lines.length*12,w.l)}
-    doc.y+=8});
-
-  h2('Your levels at a glance');
-  PIL.forEach((p,i)=>{need(22);doc.text(L,doc.y+11,`${i+1}. ${p.n}`,{size:10.5,color:C.ink});bar(R-230,doc.y+4,lvls[i],120);
-    doc.text(R,doc.y+11,lvls[i]?LV[lvls[i]-1]:'To agree',{b:true,size:10,color:lvls[i]?C.brand:C.mut,align:'right'});doc.y+=18;doc.line(L,doc.y,R,'#eef0ef');doc.y+=4});
-  doc.y+=4;para('Levels go from L1 Awareness to L5 Expert. In each pillar, the middle of your three answers sets your level. You agree your final levels with your manager in a 1:1.',{size:9,color:C.mut});
-
-  h2('What each level means for you',220);
-  PIL.forEach((p,i)=>{const s=lvls[i];
-    const mean=s?wrapW(p.lv[s-1],false,10,W):wrapW('Not enough answers to suggest a level, because this topic applied to fewer than 2 of your pieces of work. You will agree it with your manager.',false,10,W);
-    const next=s&&s<5?wrapW(p.lv[s],false,10,W-24):[];
-    const blk=19+15+13+(s?15:0)+mean.length*14.5+(next.length?next.length*14.5+36:0)+16;need(Math.min(blk,BOTTOM-80));
-    doc.y+=6;doc.text(L,doc.y+13,`${i+1}. ${p.n}`,{b:true,size:12.5});doc.text(R,doc.y+13,s?LV[s-1]:'To agree with your manager',{b:true,size:10.5,color:s?C.brand:C.mut,align:'right'});doc.y+=19;
-    doc.text(L,doc.y+9,p.short,{size:9,color:C.mut});doc.y+=15;bar(L,doc.y,s,150);doc.y+=13;
-    if(s){need(16);doc.text(L,doc.y+10,'What this level means',{b:true,size:9.5,color:C.ink});doc.y+=15}
-    mean.forEach(ln=>{need(14.5);doc.text(L,doc.y+10,ln,{size:10,color:C.sec});doc.y+=14.5});
-    if(next.length){const bh=next.length*14.5+30;need(bh+8);doc.y+=6;doc.rect(L,doc.y,W,bh,C.tint,8);
-      doc.text(L+12,doc.y+17,`To reach ${LV[s]}`,{b:true,size:9.5,color:C.brand});let yy=doc.y+32;next.forEach(ln=>{doc.text(L+12,yy,ln,{size:10,color:C.sec});yy+=14.5});doc.y+=bh}
-    doc.y+=10;need(10);doc.line(L,doc.y,R,'#eef0ef');doc.y+=4});
-
+/* ---------- Self-evaluation: the designer's own words, no levels ---------- */
+const youify=t=>{let s=String(t).replace(/\bI was\b/g,'you were').replace(/\bI am\b/g,'you are').replace(/\bI’m\b/g,'you’re').replace(/\bI\b/g,'you').replace(/\bmyself\b/g,'yourself').replace(/\bmy\b/g,'your').replace(/\bMy\b/g,'Your').replace(/\bme\b/g,'you');return s.charAt(0).toLowerCase()+s.slice(1)};
+function selfView(D){
+  return PIL.map((p,i)=>{
+    const ans=D.view.p.map((x,w)=>({w,v:x.a[i]})),lv=ans.filter(a=>a.v!=null&&a.v<5).sort((a,b)=>a.v-b.v);
+    const mid=lv.length?lv[lv.length===2?0:Math.floor(lv.length/2)].v:null;
+    const lines=[];
+    if(mid!=null){lines.push(`${lv.length>1?'Mostly, ':'In '+(D.work[lv[0].w].n||PIECE[lv[0].w])+', '}${youify(p.o[mid])}.`);
+      lv.filter(a=>a.v!==mid).forEach(a=>lines.push(`In ${D.work[a.w].n||PIECE[a.w]}, ${youify(p.o[a.v])}.`))}
+    else lines.push('This was not part of your work, or limits held it back. You will talk about it in your 1:1.');
+    const notes=ans.filter(a=>a.v===6).map(a=>`In ${D.work[a.w].n||PIECE[a.w]}, constraints limited this${(D.view.p[a.w].nc||[])[i]&&D.view.p[a.w].nc[i].trim()?': '+D.view.p[a.w].nc[i].trim():''}.`);
+    return {p,mid,lines:lines.concat(notes)}});
+}
+function selfHeadline(V){
+  const m=V.filter(v=>v.mid!=null);if(m.length<2)return 'You described your work in your own words. Your manager will go through it with you in your 1:1.';
+  const hi=Math.max(...m.map(v=>v.mid)),lo=Math.min(...m.map(v=>v.mid));
+  if(hi===lo)return 'Your answers were even across the pillars you covered. Your 1:1 is the place to find where you stand out most.';
+  const join=a=>a.length===1?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  const top=m.filter(v=>v.mid===hi).map(v=>v.p.n).slice(0,3),low=m.filter(v=>v.mid===lo).map(v=>v.p.n).slice(0,3);
+  return `You see your strongest work in ${join(top)}. You see the most room to grow in ${join(low)}.`;
+}
+function buildSelfReport(D,code){
+  const X=reportDoc('Designer level assessment'),{para,h2,rule,box}=X,V=selfView(D);
+  X.head('Your self-evaluation',[['Name',D.name],['Date',ukDate(D.d)]]);
+  para('This is how you described your own work. It shows no levels. You and your manager agree your levels together in a 1:1, and your manager then sends you your final report.',{size:10,color:PC.mut});
+  X.doc.y+=6;box('Your profile, in your own words',selfHeadline(V));
+  h2('What you said about each pillar',160);
+  V.forEach((v,i)=>{X.need(70);X.doc.y+=6;X.doc.text(X.L,X.doc.y+13,`${i+1}. ${v.p.n}`,{b:true,size:12.5});X.doc.y+=19;
+    X.doc.text(X.L,X.doc.y+9,v.p.short,{size:9,color:PC.mut});X.doc.y+=16;v.lines.forEach(t=>para(t,{size:10}));X.doc.y+=8;rule()});
   h2('What limited your work');
-  D.view.p.forEach((x,w)=>{const Ls=x.lim.map(k=>LIM[k]).join(', ')||'Not answered';
-    const notes=x.a.map((v,i)=>v===6&&(x.nc||[])[i]&&x.nc[i].trim()?`${PIL[i].n}: ${x.nc[i].trim()}`:'').filter(Boolean);
-    need(30);doc.text(L,doc.y+11,D.work[w].n||PIECE[w],{b:true,size:10.5});doc.y+=16;
-    para(Ls+(x.act!=null&&x.act<5?'. '+O7B[x.act]:''),{size:10});
-    if(notes.length)para('Your notes: '+notes.join('; '),{size:9.5,color:C.mut});doc.y+=6});
-
+  D.view.p.forEach((x,w)=>{const Ls=x.lim.map(k=>LIM[k]).join(', ')||'Not answered';X.need(30);X.doc.text(X.L,X.doc.y+11,D.work[w].n||PIECE[w],{b:true,size:10.5});X.doc.y+=16;
+    para(Ls+(x.act!=null&&x.act<5?'. '+O7B[x.act]:''),{size:10});X.doc.y+=6});
   if((D.fb||'').trim()){h2('Partner feedback');para(D.fb,{size:10})}
+  X.work(D);
+  if(code){h2('Code for your manager',90);para('Paste this code into a message to your manager. It holds your answers, your work and your notes.',{size:9.5,color:PC.mut});X.doc.y+=4;
+    const lines=wrapW(code,false,8.5,X.W-24),bh=lines.length*12+20;X.need(bh);X.doc.rect(X.L,X.doc.y,X.W,bh,'#f3f3f3',8);let yy=X.doc.y+16;lines.forEach(ln=>{X.doc.text(X.L+12,yy,ln,{size:8.5,color:PC.ink});yy+=12});X.doc.y+=bh}
+  return X.finish(`Self-evaluation ${D.name} ${ukDate(D.d)}`);
+}
 
-  if(mail){need(90);doc.y+=16;doc.rect(L,doc.y,W,64,'#f3f3f3',10);
-    doc.text(L+16,doc.y+24,`Need to send it to ${mgr.m} again?`,{b:true,size:11});
-    doc.text(L+16,doc.y+42,'The email holds a locked code that only your manager can open.',{size:9.5,color:C.sec});
-    const bw=150,bx=R-16-bw,by=doc.y+16;doc.rect(bx,by,bw,32,C.brand,8);doc.text(bx+bw/2+tw(toWin(`Email ${mgr.m}`),true,10.5)/2,by+20.5,`Email ${mgr.m}`,{b:true,size:10.5,color:'#ffffff',align:'right'});
-    doc.link(bx,by,bw,32,mail);doc.y+=80}
-
-  if(code){h2('Code for your manager',90);para('Paste this code into a message to your manager. It holds your answers, your work and your notes.',{size:9.5,color:C.mut});doc.y+=4;
-    const lines=wrapW(code,false,8.5,W-24),bh=lines.length*12+20;need(bh);doc.rect(L,doc.y,W,bh,'#f3f3f3',8);let yy=doc.y+16;lines.forEach(ln=>{doc.text(L+12,yy,ln,{size:8.5,color:C.ink});yy+=12});doc.y+=bh}
-  const n=doc.pages.length;doc.pages.forEach((pg,i)=>{doc.cur=pg;doc.line(L,PDFH-40,R,'#eef0ef');
-    doc.text(L,PDFH-26,'Tandem design team  ·  Designer level assessment',{size:8,color:C.mut});doc.text(R,PDFH-26,`Page ${i+1} of ${n}`,{size:8,color:C.mut,align:'right'})});
-  return doc.out(`Level assessment ${D.name} ${ukDate(D.d)}`);
+/* ---------- Final report: agreed levels, written by the manager after the 1:1 ---------- */
+function buildFinalReport(r,date){
+  const X=reportDoc('Designer level review'),{para,h2,bar,rule,box}=X,D=r.D;
+  X.head('Your level review',[['Name',D.name],['Date',ukDate(date)],['Reviewed with',r.mgr||'Your manager']]);
+  para('Your agreed levels, from your 1:1. Levels go from L1 Awareness to L5 Expert. You can be at different levels in different pillars.',{size:10,color:PC.mut});
+  h2('Your agreed levels');
+  PIL.forEach((p,i)=>{const a=+r.agreed[i]||null;X.need(22);X.doc.text(X.L,X.doc.y+11,`${i+1}. ${p.n}`,{size:10.5,color:PC.ink});bar(X.R-230,X.doc.y+4,a,120);
+    X.doc.text(X.R,X.doc.y+11,a?LV[a-1]:'To be agreed',{b:true,size:10,color:a?PC.brand:PC.mut,align:'right'});X.doc.y+=18;rule()});
+  h2('What each level means for you',220);
+  PIL.forEach((p,i)=>{const a=+r.agreed[i]||null,mean=a?wrapW(p.lv[a-1],false,10,X.W):[],next=a&&a<5?wrapW(p.lv[a],false,10,X.W-24):[];
+    X.need(Math.min(60+mean.length*14.5+(next.length?next.length*14.5+36:0),640));
+    X.doc.y+=6;X.doc.text(X.L,X.doc.y+13,`${i+1}. ${p.n}`,{b:true,size:12.5});X.doc.text(X.R,X.doc.y+13,a?LV[a-1]:'To be agreed',{b:true,size:10.5,color:a?PC.brand:PC.mut,align:'right'});X.doc.y+=19;
+    X.doc.text(X.L,X.doc.y+9,p.short,{size:9,color:PC.mut});X.doc.y+=15;bar(X.L,X.doc.y,a,150);X.doc.y+=13;
+    if(a){para(p.lv[a-1],{size:10})}else para('Not agreed yet. You and your manager will agree this level in a follow-up.',{size:10});
+    if((r.ev[i]||'').trim()){X.doc.y+=2;para('Evidence: '+r.ev[i].trim(),{size:9.5,color:PC.mut})}
+    if((r.dis[i]||'').trim()){para('Noted in your review: '+r.dis[i].trim(),{size:9.5,color:PC.mut})}
+    if(next.length)box(`To reach ${LV[a]}`,p.lv[a]);
+    X.doc.y+=10;rule()});
+  const plan=r.pdp.filter(x=>x.p!=='');
+  if(plan.length){h2('Your development plan');plan.forEach(x=>{const i=+x.p,a=+r.agreed[i]||null;X.need(60);
+    X.doc.text(X.L,X.doc.y+12,PIL[i].n,{b:true,size:11.5});X.doc.text(X.R,X.doc.y+12,`${a?'L'+a:'Now'} to ${x.t?'L'+x.t:'next level'}`,{b:true,size:10,color:PC.brand,align:'right'});X.doc.y+=20;
+    if(x.a.trim())para('Actions: '+x.a.trim(),{size:10});if(x.s.trim())para('Support: '+x.s.trim(),{size:10});if(x.d)para('Check-in: '+ukDate(x.d),{size:10});X.doc.y+=8;rule()})}
+  X.work(D);
+  return X.finish(`Level review ${D.name} ${ukDate(date)}`);
 }
 
 const fresh=()=>({name:'',d:'',view:emptyView(),work:[{n:'',l:''},{n:'',l:''},{n:'',l:''}],fb:'',seed:String(Math.floor(Math.random()*1e9))});
@@ -510,27 +535,25 @@ function card(){
   else if(st.t==='act'){const v=D.view.p[st.w].act;
     b=top+`<h2 class="qt">${esc(Q7B)}</h2><p class="sub">About the limits you picked: ${esc(D.view.p[st.w].lim.map(k=>LIM[k]).join(', ').toLowerCase())}.</p><div class="opts" role="group" aria-label="Answers">`+shuffle(5,`${D.seed}-act-${st.w}`).map(k=>`<button type="button" data-c="${k}" aria-pressed="${v===k}">${esc(O7B[k])}</button>`).join('')+`</div>`}
   else if(st.t==='fb')b=`<div class="meta"><span>Optional</span><span>Not scored</span></div><h2 class="qt">Any feedback you have received from partners about this work?</h2><p class="sub">Paste a message or an email, and say who it came from.</p><div class="f"><label for="fb">Partner feedback</label><textarea id="fb">${esc(D.fb)}</textarea></div>`;
-  else b=`<div class="bar"><i style="width:100%"></i></div><h2 class="qt">Thank you. Your result is below.</h2><p class="sub" style="margin-top:0">You can go back and change answers until you close this page. Download the PDF to keep your result and your code.</p><div class="ctl"><button class="btn solid" id="pdf" type="button">Download PDF</button></div><div id="pdfmsg" class="note" role="status" style="margin-top:8px;min-height:20px"></div>`;
+  else b=`<div class="bar"><i style="width:100%"></i></div><h2 class="qt">Thank you. Your self-evaluation is below.</h2><p class="sub" style="margin-top:0">Send the code to your manager. After your 1:1, your manager sends you your final report with your agreed levels. Download the PDF to keep your answers and your code.</p><div class="ctl"><button class="btn solid" id="pdf" type="button">Download PDF</button></div><div id="pdfmsg" class="note" role="status" style="margin-top:8px;min-height:20px"></div>`;
   const last=st.t==='done',first=step===0;
   b+=`<div class="nav">${first?'<span></span>':`<button class="btn" id="back" type="button">Back</button>`}${last?'<button class="btn" id="restart" type="button">Start again</button>':`<button class="btn solid" id="next" type="button" ${answered(st)?'':'disabled'}>${first?'Start':st.t==='fb'?'Finish':'Next'}</button>`}</div>`;
   return b;
 }
 function summary(){
-  const rows=PIL.map((p,i)=>{const s=suggest(D.view.p.map(x=>lvlOf(x.a[i])));
-    const lad=`<div class="lad" aria-hidden="true">${[1,2,3,4,5].map(L=>`<i class="${s&&L<=s?'on':''}"></i>`).join('')}</div>`;
-    const body=s?`<p><strong>What this level means:</strong> ${esc(p.lv[s-1])}</p>`+(s<5?`<p class="nx"><strong>To reach ${LV[s]}:</strong> ${esc(p.lv[s])}</p>`:'')
-      :`<p>Not enough answers to suggest a level, because this topic applied to fewer than 2 of your pieces of work. You will agree it with your manager.</p>`;
-    return `<div class="pl"><div class="t"><h3>${i+1}. ${esc(p.n)}</h3><span class="lv">${s?LV[s-1]:'To agree with your manager'}</span></div><p class="note">${esc(p.short)}</p>${lad}${body}</div>`}).join('');
-  const lims=D.view.p.map((x,w)=>{const L=x.lim.map(k=>LIM[k]).join(', ')||'Not answered';const notes=x.a.map((v,i)=>v===6&&(x.nc||[])[i]&&x.nc[i].trim()?`${PIL[i].n}: ${x.nc[i].trim()}`:'').filter(Boolean);
-    return `<li><strong>${esc(D.work[w].n||PIECE[w])}:</strong> ${esc(L)}${x.act!=null&&x.act<5?'. '+esc(O7B[x.act]):''}${notes.length?`<br><span class="note">Your notes: ${esc(notes.join('; '))}</span>`:''}</li>`}).join('');
-  return `<div class="sum" id="sumbody"><h2>Your result</h2><p class="lead">This is where your answers place you in each of the six pillars. In a 1:1, you show your manager the work and agree your levels together.</p><p class="note">Levels go from L1 Awareness to L5 Expert. In each pillar, the middle of your three answers sets your level.</p>${rows}
+  const V=selfView(D);
+  const rows=V.map((v,i)=>`<div class="pl"><h3>${i+1}. ${esc(v.p.n)}</h3><p class="note" style="margin-bottom:10px">${esc(v.p.short)}</p>${v.lines.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`).join('');
+  const lims=D.view.p.map((x,w)=>{const L=x.lim.map(k=>LIM[k]).join(', ')||'Not answered';
+    return `<li><strong>${esc(D.work[w].n||PIECE[w])}:</strong> ${esc(L)}${x.act!=null&&x.act<5?'. '+esc(O7B[x.act]):''}</li>`}).join('');
+  return `<div class="sum" id="sumbody"><h2>Your self-evaluation</h2><p class="lead">This is how you described your own work. It shows no levels. You and your manager agree your levels together in a 1:1, and your manager then sends you your final report.</p>
+    <div class="pl"><p class="nx"><strong>Your profile, in your own words:</strong> ${esc(selfHeadline(V))}</p></div>${rows}
     <div class="pl"><h3>What limited your work</h3><ul>${lims}</ul></div>
     <div class="pl"><h3>Words used here</h3><dl class="gl">${GLOSS.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl></div>
     <div class="pl"><h3>Send to your manager</h3><p class="note">This code holds your answers, your work and your notes. Paste it into a Teams message to your manager.</p><p class="codebox" id="codeshow">Preparing code…</p>
     <div class="ctl"><button class="btn solid" id="copycode" type="button">Copy code for my manager</button><button class="btn" id="pdf2" type="button">Download PDF</button><button class="btn" id="copysum" type="button">Copy my summary</button></div><div id="cpmsg"></div><textarea id="cpbox" readonly aria-label="Text to copy"></textarea></div></div>`;
 }
 function rail(){
-  const S=steps(),G=[['intro','Before you start'],['work','Your 3 pieces of work'],[0],[1],[2],['fb','Partner feedback'],['done','Your result']];
+  const S=steps(),G=[['intro','Before you start'],['work','Your 3 pieces of work'],[0],[1],[2],['fb','Partner feedback'],['done','Your self-evaluation']];
   return G.map((g,k)=>{const idx=S.map((st,i)=>(typeof g[0]==='number'?st.w===g[0]&&['q','lim','act'].includes(st.t):st.t===g[0])?i:-1).filter(i=>i>=0);
     const now=idx.includes(step),done=!now&&idx.length&&Math.max(...idx)<step;
     let label=g[1],extra='';
@@ -548,7 +571,7 @@ function render(){
 async function savePdf(){
   const say=t=>['pdfmsg','cpmsg'].forEach(id=>{const e=$(id);if(e)e.textContent=t});
   if(!D.d)D.d=today();if(!CODE){try{CODE=await encode(D)}catch(e){}}
-  try{const bytes=buildReport(D,null,null,CODE);await saveFile(`${safeName(D.name)||'Designer'} level assessment ${ukDate(D.d).replace(/\//g,'-')}.pdf`,bytes,'application/pdf');say('Your PDF is in your downloads.')}
+  try{const bytes=buildSelfReport(D,CODE);await saveFile(`${safeName(D.name)||'Designer'} self-evaluation ${ukDate(D.d).replace(/\//g,'-')}.pdf`,bytes,'application/pdf');say('Your PDF is in your downloads.')}
   catch(e){say(e&&e.code==='declined'?'PDF download cancelled.':'The PDF could not be saved here. Try again, or use Copy my summary.')}
 }
 function copy(t,ok){navigator.clipboard.writeText(t).then(()=>{$('cpmsg').textContent=ok;$('cpbox').style.display='none'}).catch(()=>{$('cpmsg').textContent='Copy was blocked. Select the text below and copy it.';const x=$('cpbox');x.value=t;x.style.display='block';x.select()})}

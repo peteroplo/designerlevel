@@ -89,6 +89,9 @@ td.c,th.c{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums
 tr.sel td{background:var(--surface-secondary)}
 #team td:nth-child(-n+4),#team th{white-space:nowrap}
 #team td:first-child{width:1%}
+.frg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:700px){.frg{grid-template-columns:minmax(0,1fr)}}
+.frwarn{margin:16px 0 0;padding:12px 16px;border-radius:var(--radius-md);background:var(--warning-bg);color:var(--content-primary);font-size:14px;line-height:20px}
 
 </style>
 <header class="top">
@@ -340,11 +343,158 @@ async function saveFile(name,data,mime){
   l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
 }
 
+/* ---------- Minimal PDF writer: A4, Helvetica (WinAnsi), rectangles, links, vector logo ---------- */
+const HELV={"R":[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],"B":[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
+const LOGO_PATHS=[{"d":"M123.414 9.75049C116.648 9.75049 110.38 15.2242 110.38 23.4892C110.38 32.3449 116.815 37.4962 124.075 37.4962C130.51 37.4962 134.746 33.7937 136.176 29.2331L130.787 27.5691C129.905 30.1462 127.925 32.1297 124.077 32.1297C120.229 32.1297 116.927 29.2852 116.763 25.3125H136.342C136.398 25.2053 136.509 24.3473 136.509 23.3289C136.505 15.0639 131.664 9.75049 123.415 9.75049M116.923 20.7528C117.144 17.9615 119.453 14.9568 123.469 14.9568C127.868 14.9568 129.957 17.6932 130.068 20.7528H116.924H116.923Z","accent":false},{"d":"M180.076 32.8844V19.8104C180.076 12.8338 175.456 9.80359 170.616 9.80359C167.149 9.80359 164.015 10.9935 161.925 14.4552C160.494 11.3718 157.415 9.80359 153.896 9.80359C150.871 9.80359 147.514 11.2106 145.976 13.9129V10.5593H139.872V36.9017H146.196V21.2705C146.196 17.9169 148.34 15.4289 151.752 15.4289C155.383 15.4289 156.92 17.8088 156.92 20.8372V36.9026H163.191V21.2705C163.191 18.0259 165.391 15.4289 168.744 15.4289C172.321 15.4289 173.915 17.7538 173.915 20.8372V33.4941H173.921C173.921 34.5759 174.084 36.3072 174.195 36.9026H180.3C180.25 36.5196 180.117 34.903 180.077 32.8853L180.076 32.8844Z","accent":false},{"d":"M76.7991 32.142V19.926L76.7804 19.9004C76.5928 14.4258 73.4979 10.1041 67.2254 10.1041C64.2896 10.1041 61.134 11.333 59.3938 14.3291V10.5602H53.2483V36.9017H59.5581V21.8697C59.5581 18.445 61.4616 15.7172 65.0512 15.7172C69.0212 15.7172 70.4907 18.2838 70.4907 21.4942V33.53C70.4907 34.6005 70.6531 36.311 70.7628 36.8998H77.0702C77.0166 36.475 76.7982 34.4972 76.7982 32.142","accent":false},{"d":"M100.852 2.50092V11.879C98.7551 10.5204 96.2155 9.75048 93.4029 9.75048C85.688 9.75048 79.9946 15.5987 79.9946 23.5972C79.9946 31.5958 85.688 37.4971 93.4029 37.4971C96.3 37.4971 98.9086 36.6827 101.043 35.2443C101.098 35.9412 101.171 36.5888 101.227 36.9074H107.134C107.082 36.4788 106.869 34.4924 106.869 32.1315V2.50092M93.401 31.9135C89.6238 31.9135 86.164 29.0169 86.164 23.5954C86.164 18.1738 89.6238 15.3853 93.401 15.3853C97.1782 15.3853 100.638 18.1757 100.638 23.5954C100.638 29.015 97.2333 31.9135 93.401 31.9135Z","accent":false},{"d":"M49.3686 10.5602H43.3131L43.3017 12.9429C42.1608 11.4856 39.1416 9.81781 35.5851 9.81781C27.8608 9.81781 22.0271 15.5437 22.0271 23.6523C22.0271 31.7608 27.8608 37.4867 35.5851 37.4867C39.2041 37.4867 42.1731 35.8104 43.3093 34.3502L43.4155 33.97C43.4458 35.0282 43.5813 36.4257 43.678 36.9472H49.6244C49.5712 36.5187 49.357 34.5351 49.357 32.1761L49.3686 10.5593V10.5602ZM35.8021 31.7589C31.3188 31.7589 27.8617 28.083 27.8617 23.6551C27.8617 19.2273 31.3188 15.5484 35.8021 15.5484C40.2854 15.5484 43.5263 19.2244 43.5263 23.6551C43.5263 28.0858 40.1774 31.7589 35.8021 31.7589Z","accent":false},{"d":"M20.1072 30.0988C19.1208 30.7975 17.5116 31.4783 15.8864 31.137C14.3304 30.8099 13.577 29.6474 13.577 28.4338V16.3468L13.5817 16.3401V2.5H7.44195V6.44809C7.44195 8.77298 6.663 10.5574 3.85324 10.5574H2.5V16.1287H7.36617L7.37088 16.1334V29.0804C7.37088 33.2618 9.93615 36.4002 14.0622 37.2696C14.7948 37.4242 15.5538 37.5 16.3166 37.5C17.8357 37.5 19.3804 37.1976 20.8208 36.6031C21.3629 36.3812 21.8698 36.1167 22.3494 35.8256L20.1092 30.0968L20.1072 30.0988Z","accent":false},{"d":"M21.4426 10.5602H15.8486V16.1316H21.4426V10.5602Z","accent":true}];
+
+const PDFW=595.28,PDFH=841.89;
+const WINMAP={0x20AC:128,0x201A:130,0x0192:131,0x201E:132,0x2026:133,0x2020:134,0x2021:135,0x02C6:136,0x2030:137,0x0160:138,0x2039:139,0x0152:140,0x017D:142,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151,0x02DC:152,0x2122:153,0x0161:154,0x203A:155,0x0153:156,0x017E:158,0x0178:159};
+const WINX={'ł':'l','Ł':'L','đ':'d','Đ':'D','ı':'i','ħ':'h','Ħ':'H','ŀ':'l','Ŀ':'L','ø':'ø'};
+function toWin(s){let o='';for(const ch of String(s??'').normalize('NFC')){const c=ch.codePointAt(0);
+  if(c===10||c===9||c===13){o+=' ';continue}
+  if((c>=32&&c<127)||(c>=128&&c<256)){o+=String.fromCharCode(c);continue}
+  if(WINMAP[c]){o+=String.fromCharCode(WINMAP[c]);continue}
+  if(WINX[ch]){o+=WINX[ch];continue}
+  const b=ch.normalize('NFD').replace(/[̀-ͯ]/g,'');
+  if(b&&b!==ch&&[...b].every(x=>{const k=x.codePointAt(0);return k>=32&&k<256})){o+=b;continue}
+  o+='?'}return o}
+const tw=(w,b,size)=>{let n=0;const T=HELV[b?'B':'R'];for(let i=0;i<w.length;i++){const c=w.charCodeAt(i);n+=c>=32?T[c-32]:0}return n*size/1000};
+function wrapW(text,b,size,max){
+  const words=toWin(text).split(' ').filter(x=>x!=='');const lines=[];let cur='';
+  const push=w=>{if(tw(w,b,size)<=max)return w;let part='';for(const ch of w){if(tw(part+ch,b,size)>max){lines.push(part);part=ch}else part+=ch}return part};
+  for(const w of words){const t=cur?cur+' '+w:w;if(tw(t,b,size)<=max)cur=t;else{if(cur)lines.push(cur);cur=push(w)}}
+  if(cur)lines.push(cur);return lines.length?lines:['']}
+const pstr=s=>s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+const rgbOf=h=>{h=h.replace('#','');return [0,2,4].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ')};
+function svgToPdf(d){const t=d.match(/[MLHVCZmlhvcz]|-?\d*\.?\d+(?:e-?\d+)?/g);let i=0,cmd='',x=0,y=0,o=[];const n=()=>parseFloat(t[i++]);
+  while(i<t.length){if(/[A-Za-z]/.test(t[i]))cmd=t[i++];
+    switch(cmd){case 'M':x=n();y=n();o.push(`${x} ${y} m`);cmd='L';break;case 'L':x=n();y=n();o.push(`${x} ${y} l`);break;
+      case 'H':x=n();o.push(`${x} ${y} l`);break;case 'V':y=n();o.push(`${x} ${y} l`);break;
+      case 'C':{const a=[n(),n(),n(),n(),n(),n()];x=a[4];y=a[5];o.push(a.join(' ')+' c');break}
+      case 'Z':case 'z':o.push('h');cmd='';break;default:i++}}
+  return o.join('\n')}
+class PdfDoc{
+  constructor(){this.pages=[];this.newPage()}
+  newPage(){this.cur={ops:[],links:[]};this.pages.push(this.cur);this.y=56}
+  text(x,y,s,o={}){const size=o.size||10,b=!!o.b;let str=toWin(s);if(o.align==='right')x-=tw(str,b,size);
+    this.cur.ops.push(`BT /${b?'F2':'F1'} ${size} Tf ${rgbOf(o.color||'#081210')} rg ${x.toFixed(2)} ${(PDFH-y).toFixed(2)} Td (${pstr(str)}) Tj ET`)}
+  rect(x,y,w,h,color,r=0){const Y=PDFH-y-h;if(!r){this.cur.ops.push(`${rgbOf(color)} rg ${x.toFixed(2)} ${Y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);return}
+    r=Math.min(r,w/2,h/2);const k=.5523*r,X2=x+w,Y2=Y+h;
+    this.cur.ops.push(`${rgbOf(color)} rg ${x+r} ${Y} m ${X2-r} ${Y} l ${X2-r+k} ${Y} ${X2} ${Y+r-k} ${X2} ${Y+r} c ${X2} ${Y2-r} l ${X2} ${Y2-r+k} ${X2-r+k} ${Y2} ${X2-r} ${Y2} c ${x+r} ${Y2} l ${x+r-k} ${Y2} ${x} ${Y2-r+k} ${x} ${Y2-r} c ${x} ${Y+r} l ${x} ${Y+r-k} ${x+r-k} ${Y} ${x+r} ${Y} c f`)}
+  stroke(x,y,w,h,color,r){const Y=PDFH-y-h;this.cur.ops.push(`${rgbOf(color)} RG 0.8 w ${x} ${Y} ${w} ${h} re S`)}
+  line(x1,y,x2,color){this.cur.ops.push(`${rgbOf(color)} RG 0.6 w ${x1} ${PDFH-y} m ${x2} ${PDFH-y} l S`)}
+  link(x,y,w,h,uri){this.cur.links.push({x,y:PDFH-y-h,w,h,uri})}
+  logo(x,y,h){const s=h/40;LOGO_PATHS.forEach(p=>this.cur.ops.push(`q ${s} 0 0 ${-s} ${x} ${PDFH-y} cm ${rgbOf(p.accent?'#4FEE25':'#006142')} rg\n${svgToPdf(p.d)}\nf Q`))}
+  out(title){
+    const objs=[];const add=s=>{objs.push(s);return objs.length};
+    add('<< /Type /Catalog /Pages 2 0 R >>');add('');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const info=add(`<< /Title (${pstr(toWin(title))}) /Producer (Designer level assessment) >>`);
+    const kids=[];
+    for(const p of this.pages){const c=p.ops.join('\n');const cid=add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+      const an=p.links.map(l=>add(`<< /Type /Annot /Subtype /Link /Rect [${l.x.toFixed(2)} ${l.y.toFixed(2)} ${(l.x+l.w).toFixed(2)} ${(l.y+l.h).toFixed(2)}] /Border [0 0 0] /A << /S /URI /URI (${pstr(l.uri)}) >> >>`));
+      kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDFW} ${PDFH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R${an.length?` /Annots [${an.map(a=>a+' 0 R').join(' ')}]`:''} >>`))}
+    objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+    let s='%PDF-1.4\n%âãÏÓ\n';const off=[];
+    objs.forEach((o,i)=>{off.push(s.length);s+=`${i+1} 0 obj\n${o}\nendobj\n`});
+    const x=s.length;s+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+    s+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${x}\n%%EOF`;
+    const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}
+}
+
+/* ---------- Shared report layout ---------- */
+const PC={ink:'#081210',sec:'#2d3634',mut:'#666b6a',brand:'#006142',empty:'#e6e7e7',tint:'#e4fbf5',line:'#d9dcdb',soft:'#eef0ef'};
+function reportDoc(kicker){
+  const doc=new PdfDoc(),L=48,R=PDFW-48,W=R-L,BOTTOM=PDFH-60;
+  const need=h=>{if(doc.y+h>BOTTOM)doc.newPage()};
+  const para=(t,o={})=>{const size=o.size||10,lh=o.lh||size*1.45,x=o.x||L,lines=wrapW(t,o.b,size,o.w||(R-x));for(const ln of lines){need(lh);doc.text(x,doc.y+size,ln,{size,b:o.b,color:o.color||PC.sec});doc.y+=lh}};
+  const h2=(t,f=110)=>{need(f);doc.y+=14;doc.text(L,doc.y+14,t,{b:true,size:14,color:PC.ink});doc.y+=24};
+  const bar=(x,y,lv,w=110)=>{const g=3,sw=(w-4*g)/5;for(let k=1;k<=5;k++)doc.rect(x+(k-1)*(sw+g),y,sw,5,lv&&k<=lv?PC.brand:PC.empty,2.5)};
+  const rule=()=>{need(10);doc.line(L,doc.y,R,PC.soft);doc.y+=4};
+  const box=(title,text)=>{const lines=wrapW(text,false,10,W-24),bh=lines.length*14.5+30;need(bh+8);doc.y+=6;doc.rect(L,doc.y,W,bh,PC.tint,8);
+    doc.text(L+12,doc.y+17,title,{b:true,size:9.5,color:PC.brand});let yy=doc.y+32;lines.forEach(ln=>{doc.text(L+12,yy,ln,{size:10,color:PC.sec});yy+=14.5});doc.y+=bh};
+  const head=(title,meta)=>{doc.logo(L,40,20);doc.text(R,54,kicker,{align:'right',size:9,color:PC.mut});
+    doc.y=92;doc.text(L,doc.y+24,title,{b:true,size:24});doc.y+=40;
+    meta.forEach(([k,v],i)=>{const x=L+i*(W/meta.length);doc.text(x,doc.y+9,k,{size:8.5,color:PC.mut});doc.text(x,doc.y+24,v||'-',{b:true,size:11})});doc.y+=40;doc.line(L,doc.y,R,PC.line);doc.y+=6};
+  const work=(D)=>{h2('The three pieces of work');D.work.forEach((w,k)=>{const lines=wrapW(w.l||'',false,9,W-20);need(34+(w.l?lines.length*12:0));
+    doc.text(L,doc.y+9,PIECE[k],{size:8.5,color:PC.mut});doc.y+=13;doc.text(L,doc.y+11,w.n||'-',{b:true,size:11});doc.y+=16;
+    if(w.l){lines.forEach(ln=>{doc.text(L,doc.y+9,ln,{size:9,color:PC.brand});doc.y+=12});if(/^https?:\/\//i.test(w.l))doc.link(L,doc.y-lines.length*12,W,lines.length*12,w.l)}doc.y+=8})};
+  const finish=(title)=>{const n=doc.pages.length;doc.pages.forEach((pg,i)=>{doc.cur=pg;doc.line(L,PDFH-40,R,PC.soft);
+    doc.text(L,PDFH-26,`Tandem design team  ·  ${kicker}`,{size:8,color:PC.mut});doc.text(R,PDFH-26,`Page ${i+1} of ${n}`,{size:8,color:PC.mut,align:'right'})});return doc.out(title)};
+  return {doc,L,R,W,need,para,h2,bar,rule,box,head,work,finish};
+}
+
+/* ---------- Self-evaluation: the designer's own words, no levels ---------- */
+const youify=t=>{let s=String(t).replace(/\bI was\b/g,'you were').replace(/\bI am\b/g,'you are').replace(/\bI’m\b/g,'you’re').replace(/\bI\b/g,'you').replace(/\bmyself\b/g,'yourself').replace(/\bmy\b/g,'your').replace(/\bMy\b/g,'Your').replace(/\bme\b/g,'you');return s.charAt(0).toLowerCase()+s.slice(1)};
+function selfView(D){
+  return PIL.map((p,i)=>{
+    const ans=D.view.p.map((x,w)=>({w,v:x.a[i]})),lv=ans.filter(a=>a.v!=null&&a.v<5).sort((a,b)=>a.v-b.v);
+    const mid=lv.length?lv[lv.length===2?0:Math.floor(lv.length/2)].v:null;
+    const lines=[];
+    if(mid!=null){lines.push(`${lv.length>1?'Mostly, ':'In '+(D.work[lv[0].w].n||PIECE[lv[0].w])+', '}${youify(p.o[mid])}.`);
+      lv.filter(a=>a.v!==mid).forEach(a=>lines.push(`In ${D.work[a.w].n||PIECE[a.w]}, ${youify(p.o[a.v])}.`))}
+    else lines.push('This was not part of your work, or limits held it back. You will talk about it in your 1:1.');
+    const notes=ans.filter(a=>a.v===6).map(a=>`In ${D.work[a.w].n||PIECE[a.w]}, constraints limited this${(D.view.p[a.w].nc||[])[i]&&D.view.p[a.w].nc[i].trim()?': '+D.view.p[a.w].nc[i].trim():''}.`);
+    return {p,mid,lines:lines.concat(notes)}});
+}
+function selfHeadline(V){
+  const m=V.filter(v=>v.mid!=null);if(m.length<2)return 'You described your work in your own words. Your manager will go through it with you in your 1:1.';
+  const hi=Math.max(...m.map(v=>v.mid)),lo=Math.min(...m.map(v=>v.mid));
+  if(hi===lo)return 'Your answers were even across the pillars you covered. Your 1:1 is the place to find where you stand out most.';
+  const join=a=>a.length===1?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  const top=m.filter(v=>v.mid===hi).map(v=>v.p.n).slice(0,3),low=m.filter(v=>v.mid===lo).map(v=>v.p.n).slice(0,3);
+  return `You see your strongest work in ${join(top)}. You see the most room to grow in ${join(low)}.`;
+}
+function buildSelfReport(D,code){
+  const X=reportDoc('Designer level assessment'),{para,h2,rule,box}=X,V=selfView(D);
+  X.head('Your self-evaluation',[['Name',D.name],['Date',ukDate(D.d)]]);
+  para('This is how you described your own work. It shows no levels. You and your manager agree your levels together in a 1:1, and your manager then sends you your final report.',{size:10,color:PC.mut});
+  X.doc.y+=6;box('Your profile, in your own words',selfHeadline(V));
+  h2('What you said about each pillar',160);
+  V.forEach((v,i)=>{X.need(70);X.doc.y+=6;X.doc.text(X.L,X.doc.y+13,`${i+1}. ${v.p.n}`,{b:true,size:12.5});X.doc.y+=19;
+    X.doc.text(X.L,X.doc.y+9,v.p.short,{size:9,color:PC.mut});X.doc.y+=16;v.lines.forEach(t=>para(t,{size:10}));X.doc.y+=8;rule()});
+  h2('What limited your work');
+  D.view.p.forEach((x,w)=>{const Ls=x.lim.map(k=>LIM[k]).join(', ')||'Not answered';X.need(30);X.doc.text(X.L,X.doc.y+11,D.work[w].n||PIECE[w],{b:true,size:10.5});X.doc.y+=16;
+    para(Ls+(x.act!=null&&x.act<5?'. '+O7B[x.act]:''),{size:10});X.doc.y+=6});
+  if((D.fb||'').trim()){h2('Partner feedback');para(D.fb,{size:10})}
+  X.work(D);
+  if(code){h2('Code for your manager',90);para('Paste this code into a message to your manager. It holds your answers, your work and your notes.',{size:9.5,color:PC.mut});X.doc.y+=4;
+    const lines=wrapW(code,false,8.5,X.W-24),bh=lines.length*12+20;X.need(bh);X.doc.rect(X.L,X.doc.y,X.W,bh,'#f3f3f3',8);let yy=X.doc.y+16;lines.forEach(ln=>{X.doc.text(X.L+12,yy,ln,{size:8.5,color:PC.ink});yy+=12});X.doc.y+=bh}
+  return X.finish(`Self-evaluation ${D.name} ${ukDate(D.d)}`);
+}
+
+/* ---------- Final report: agreed levels, written by the manager after the 1:1 ---------- */
+function buildFinalReport(r,date){
+  const X=reportDoc('Designer level review'),{para,h2,bar,rule,box}=X,D=r.D;
+  X.head('Your level review',[['Name',D.name],['Date',ukDate(date)],['Reviewed with',r.mgr||'Your manager']]);
+  para('Your agreed levels, from your 1:1. Levels go from L1 Awareness to L5 Expert. You can be at different levels in different pillars.',{size:10,color:PC.mut});
+  h2('Your agreed levels');
+  PIL.forEach((p,i)=>{const a=+r.agreed[i]||null;X.need(22);X.doc.text(X.L,X.doc.y+11,`${i+1}. ${p.n}`,{size:10.5,color:PC.ink});bar(X.R-230,X.doc.y+4,a,120);
+    X.doc.text(X.R,X.doc.y+11,a?LV[a-1]:'To be agreed',{b:true,size:10,color:a?PC.brand:PC.mut,align:'right'});X.doc.y+=18;rule()});
+  h2('What each level means for you',220);
+  PIL.forEach((p,i)=>{const a=+r.agreed[i]||null,mean=a?wrapW(p.lv[a-1],false,10,X.W):[],next=a&&a<5?wrapW(p.lv[a],false,10,X.W-24):[];
+    X.need(Math.min(60+mean.length*14.5+(next.length?next.length*14.5+36:0),640));
+    X.doc.y+=6;X.doc.text(X.L,X.doc.y+13,`${i+1}. ${p.n}`,{b:true,size:12.5});X.doc.text(X.R,X.doc.y+13,a?LV[a-1]:'To be agreed',{b:true,size:10.5,color:a?PC.brand:PC.mut,align:'right'});X.doc.y+=19;
+    X.doc.text(X.L,X.doc.y+9,p.short,{size:9,color:PC.mut});X.doc.y+=15;bar(X.L,X.doc.y,a,150);X.doc.y+=13;
+    if(a){para(p.lv[a-1],{size:10})}else para('Not agreed yet. You and your manager will agree this level in a follow-up.',{size:10});
+    if((r.ev[i]||'').trim()){X.doc.y+=2;para('Evidence: '+r.ev[i].trim(),{size:9.5,color:PC.mut})}
+    if((r.dis[i]||'').trim()){para('Noted in your review: '+r.dis[i].trim(),{size:9.5,color:PC.mut})}
+    if(next.length)box(`To reach ${LV[a]}`,p.lv[a]);
+    X.doc.y+=10;rule()});
+  const plan=r.pdp.filter(x=>x.p!=='');
+  if(plan.length){h2('Your development plan');plan.forEach(x=>{const i=+x.p,a=+r.agreed[i]||null;X.need(60);
+    X.doc.text(X.L,X.doc.y+12,PIL[i].n,{b:true,size:11.5});X.doc.text(X.R,X.doc.y+12,`${a?'L'+a:'Now'} to ${x.t?'L'+x.t:'next level'}`,{b:true,size:10,color:PC.brand,align:'right'});X.doc.y+=20;
+    if(x.a.trim())para('Actions: '+x.a.trim(),{size:10});if(x.s.trim())para('Support: '+x.s.trim(),{size:10});if(x.d)para('Check-in: '+ukDate(x.d),{size:10});X.doc.y+=8;rule()})}
+  X.work(D);
+  return X.finish(`Level review ${D.name} ${ukDate(date)}`);
+}
+
 let R=[],sel=-1,EXP=JSON.parse(JSON.stringify(EXP0));
 const $=id=>document.getElementById(id);
 const uk=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:String(d||'')};
 const lv=v=>{const l=lvlOf(v);return l?'L'+l:v===5?'n/a':v===6?'limited':'–'};
-const newReview=D=>({D,role:'',M:emptyView(),mDone:false,agreed:Array(6).fill(''),ev:Array(6).fill(''),dis:Array(6).fill(''),notes:'',date:'',pdp:[0,1].map(()=>({p:'',t:'',a:'',s:'',d:''}))});
+const newReview=D=>({D,email:'',mgr:'',role:'',M:emptyView(),mDone:false,agreed:Array(6).fill(''),ev:Array(6).fill(''),dis:Array(6).fill(''),notes:'',date:'',pdp:[0,1].map(()=>({p:'',t:'',a:'',s:'',d:''}))});
 
 function sugg(view,i){return suggest(view.p.map(x=>lvlOf(x.a[i])))}
 function renderTeam(){
@@ -383,7 +533,13 @@ function compare(r){
   h+=`<h3>Partner feedback</h3><p class="note" style="margin-bottom:6px">${r.D.fb?'From the designer: '+esc(r.D.fb):'The designer attached none.'}</p><label class="l" for="pn">Your notes from partner conversations (not scored)</label><textarea id="pn" rows="2">${esc(r.notes)}</textarea>`;
   h+=`<h3>Development plan</h3><div class="scroll"><table><thead><tr><th>Pillar to grow</th><th class="c">Level now</th><th class="c">Target</th><th>Actions</th><th>Support needed</th><th>Check-in</th></tr></thead><tbody>`+
     r.pdp.map((x,k)=>`<tr><td><select aria-label="Pillar to grow ${k+1}" data-pp="${k}|p"><option value="">Choose…</option>${PIL.map((p,i)=>`<option value="${i}" ${x.p===String(i)?'selected':''}>${esc(p.n)}</option>`).join('')}</select></td><td class="c">${x.p!==''&&r.agreed[+x.p]?'L'+r.agreed[+x.p]:'–'}</td><td class="c"><select aria-label="Target ${k+1}" data-pp="${k}|t"><option value="">–</option>${[2,3,4,5].map(L=>`<option value="${L}" ${x.t===String(L)?'selected':''}>L${L}</option>`).join('')}</select></td><td><textarea data-pp="${k}|a" rows="2" aria-label="Actions ${k+1}">${esc(x.a)}</textarea></td><td><textarea data-pp="${k}|s" rows="2" aria-label="Support ${k+1}">${esc(x.s)}</textarea></td><td><input type="date" data-pp="${k}|d" value="${esc(x.d)}" aria-label="Check-in ${k+1}"></td></tr>`).join('')+`</tbody></table></div>`;
-  h+=`<div class="btns" style="margin-top:18px"><button class="btn" id="editm" type="button">Edit my answers</button><button class="btn solid" id="dl" type="button">Download this review (CSV)</button><button class="btn" id="dlall" type="button">Download all reviews (CSV)</button><button class="btn" id="copy" type="button">Copy as table</button></div><div id="cpmsg"></div><textarea id="cpbox" readonly aria-label="Text to copy"></textarea>`;
+  const open=PIL.filter((p,i)=>!r.agreed[i]).length;
+  h+=`<h3>Step 3: final report for the designer</h3><p class="note">After your 1:1. The report shows the agreed levels, what each one means, the next step and the development plan. It doesn't show your answers or theirs.</p>
+    <div class="frg"><div><label class="l" for="fremail">Designer's email</label><input type="text" id="fremail" data-rf="email" value="${esc(r.email||'')}" autocomplete="off" placeholder="name@tandem.co.uk"></div><div><label class="l" for="frmgr">Your name, as it appears on the report</label><input type="text" id="frmgr" data-rf="mgr" value="${esc(r.mgr||'')}" autocomplete="off"></div></div>
+    ${open?`<p class="frwarn">${open} pillar${open>1?'s are':' is'} not agreed yet. The report shows ${open>1?'them':'it'} as “To be agreed”.</p>`:''}
+    <div class="btns" style="margin-top:16px"><button class="btn solid" id="frpdf" type="button">Download final report (PDF)</button><a class="btn" id="frmail" href="#">Email the designer</a></div>
+    <p class="note" style="margin-top:8px">Your email app opens with the agreed levels and plan written in. It can't attach the PDF for you: download it first, then attach it.</p><div id="frmsg" class="note" role="status" style="min-height:20px;margin-top:4px"></div>`;
+  h+=`<h3>Export</h3><div class="btns" style="margin-top:18px"><button class="btn" id="editm" type="button">Edit my answers</button><button class="btn" id="dl" type="button">Download this review (CSV)</button><button class="btn" id="dlall" type="button">Download all reviews (CSV)</button><button class="btn" id="copy" type="button">Copy as table</button></div><div id="cpmsg"></div><textarea id="cpbox" readonly aria-label="Text to copy"></textarea>`;
   return h;
 }
 function renderRev(){
@@ -430,11 +586,20 @@ document.addEventListener('click',e=>{
   if(b.dataset.open!=null){sel=+b.dataset.open;render();$('rev').scrollIntoView({block:'start'});return}
   if(b.id==='rm'){R.splice(sel,1);sel=R.length?0:-1;render();return}
   if(b.id==='reveal'){R[sel].mDone=true;render();return}
+  if(b.id==='frpdf'){const r=R[sel],d=today(),say=t=>{const e=$('frmsg');if(e)e.textContent=t};
+    try{const bytes=buildFinalReport(r,d);saveFile(`${safeName(r.D.name)||'Designer'} level review ${ukDate(d).replace(/\//g,'-')}.pdf`,bytes,'application/pdf').then(()=>say('Final report saved to your downloads.')).catch(e=>say(e&&e.code==='declined'?'Download cancelled.':'The PDF could not be saved here.'))}catch(e){say('The report could not be made.')}return}
+
   if(b.id==='editm'){R[sel].mDone=false;render();return}
   if(b.id==='copy'){copy(tsv([R[sel]]),'Copied. Paste into any spreadsheet.');return}
   if(b.id==='dl'){const r=R[sel];download([r],`Level review ${(r.D.name||'designer').replace(/[^A-Za-z0-9 _-]/g,'')} ${r.D.d}.csv`);return}
   if(b.id==='dlall'){download(R,`Level reviews ${today()}.csv`);return}
 });
+function frMail(r){const first=(r.D.name||'').trim().split(/\s+/)[0]||'there';
+    const lv=PIL.map((p,i)=>`- ${p.n}: ${r.agreed[i]?LV[r.agreed[i]-1]:'To be agreed'}`).join('\n');
+    const plan=r.pdp.filter(x=>x.p!=='').map(x=>`- ${PIL[+x.p].n}: aim for ${x.t?'L'+x.t:'the next level'}${x.a.trim()?'. '+x.a.trim().replace(/\s+/g,' ').replace(/([^.!?])$/,'$1.'):'.'}${x.d?' Check-in: '+ukDate(x.d)+'.':''}`).join('\n');
+    const body=`Hi ${first},\n\nThank you for your level review. Here are the levels we agreed:\n\n${lv}\n${plan?`\nYour development plan:\n\n${plan}\n`:''}\nYour full report is attached as a PDF.\n\n${r.mgr||''}`;
+    return `mailto:${encodeURIComponent((r.email||'').trim()).replace(/%40/g,'@')}?subject=${encodeURIComponent('Your level review, '+ukDate(today()))}&body=${encodeURIComponent(body)}`}
+document.addEventListener('click',e=>{const a=e.target.closest('#frmail');if(a&&R[sel])a.href=frMail(R[sel])});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='codes'){e.preventDefault();$('add').click()}});
 document.addEventListener('change',e=>{
   const t=e.target,r=R[sel];
@@ -452,6 +617,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.ev)r.ev[+t.dataset.ev]=t.value;
   if(t.dataset.dis)r.dis[+t.dataset.dis]=t.value;
   if(t.id==='pn')r.notes=t.value;
+  if(t.dataset.rf)r[t.dataset.rf]=t.value;
   if(t.dataset.pp&&t.tagName==='TEXTAREA'){const [k,f]=t.dataset.pp.split('|');r.pdp[+k][f]=t.value}
   window.claude?.hot?.snapshot?.(()=>({R,sel,EXP}));
 });
